@@ -557,6 +557,76 @@ const routes: Routes = [
         ]   
       },
       {
+        path: 'p-cc-getall',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/cc/getall/getall.module').then(m =>m.GetallPageModule )
+          }
+        ]   
+      },
+      {
+        path: 'p-cco-getall',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/cco/getall/getall.module').then(m =>m.GetallPageModule )
+          }
+        ]   
+      },
+      {
+        path: 'p-stg-g',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/stg/g/g.module').then(m =>m.GPageModule )
+          }
+        ]   
+      },
+      {
+        path: 'p-t-g',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/t/g/g.module').then(m =>m.GPageModule )
+          }
+        ]   
+      },
+
+
+
+      {
+        path: 'p-tank-post',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/tank/post/tank.module').then(m => m.TankPageModule)
+          }
+        ]
+      },
+
+      {
+        path: 'p-t-asgn',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/t/asgn/asgn.module').then(m => m.AsgnPageModule)
+          }
+        ]
+      },
+
+     {
+        path: 'p-t-pr',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/t/pr/pr.module').then(m => m.PrModule)
+          }
+        ]
+      },
+
+
+      {
         path: 'p-exc-end',
         children: [
           {

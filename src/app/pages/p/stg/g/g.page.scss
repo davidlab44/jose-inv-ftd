@@ -1,0 +1,72 @@
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px;
+}
+
+.parent {
+  font-weight: 600;
+  padding: 8px 0;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ion-color-medium);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 76px 32px;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.heading {
+  background: var(--ion-color-light);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 4px;
+}
+
+.stage {
+  --padding-start: 4px;
+  --inner-padding-end: 4px;
+}
+
+.item-line {
+  min-height: 48px;
+}
+
+.number, .hint {
+  color: var(--ion-color-medium);
+  font-size: 13px;
+}
+
+.name {
+  background: transparent;
+  color: var(--ion-color-primary);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.actions ion-button {
+  margin: 0;
+  --padding-start: 5px;
+  --padding-end: 5px;
+}
+
+ion-reorder {
+  margin: 0;
+}

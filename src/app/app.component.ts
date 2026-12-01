@@ -33,6 +33,7 @@ export class AppComponent implements OnInit {
      },
    ];
 
+
    appPages2 = [//yair
      {
        title: 'Inicio',
@@ -50,27 +51,12 @@ export class AppComponent implements OnInit {
        icon: 'layers'
      },
      {
-       title: 'Mantenimiento completo',
-       url: '/app/tabs/sgc-in-post',
+       title: 'Tareas',
+       url: '/app/tabs/p-t-asgn',
        icon: 'build'
-     },
-     {
-       title: 'Taller',
-       url: '/app/tabs/mnt-ws-ws',
-       icon: 'build'
-     },
-     {
-       title: 'Intervenciones',
-       url: '/app/tabs/mnt-t-getall',
-       icon: 'build'
-     },
-     {
-       title: 'Actividad',
-       url: '/app/tabs/p-c-getall',
-       icon: 'hammer'
-     },
-
+     }
    ];
+
 
    appPages3 = [ //frank
      {
@@ -138,6 +124,13 @@ export class AppComponent implements OnInit {
    ];
 
    appPages9 = [
+
+   {
+     title: 'Tareas',
+     url: '/app/tabs/p-t-asgn',
+     icon: 'build'
+   },
+
    {
      title: 'Tareas activas',
      url: '/app/tabs/ats-blg-getall',
@@ -225,7 +218,7 @@ export class AppComponent implements OnInit {
    },  
    {
      title: 'Actividad / boilerplate',
-     url: '/app/tabs/p-c-getall',
+     url: '/app/tabs/p-cc-getall',
      icon: 'hammer'
    },
    {

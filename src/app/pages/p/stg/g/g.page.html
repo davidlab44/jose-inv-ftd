@@ -1,0 +1,60 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-buttons *ngIf="!showSearchbar" slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-searchbar
+      placeholder="Buscar"
+      [value]="hash"
+      (ionInput)="onSearch($event.detail.value)">
+    </ion-searchbar>
+    <ion-buttons slot="end">
+      <ion-button (click)="edit()" [disabled]="busy || !validParent" aria-label="Crear">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-breadcrumbs>
+      <ion-breadcrumb routerLink="/app/tabs/p-cc-getall">cc</ion-breadcrumb>
+      <ion-breadcrumb (click)="goToCco()">cco</ion-breadcrumb>
+      <ion-breadcrumb [active]="true">stg</ion-breadcrumb>
+    </ion-breadcrumbs>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <div class="wrap">
+    <div class="parent">{{ parent?.data?.name }} · CC {{ idCc }}</div>
+    <div class="summary">
+      {{ filteredList.length }} / {{ stgList.length }} registros
+      <ion-button fill="clear" size="small" (click)="getAll()" [disabled]="busy">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </div>
+    <ion-text color="danger" *ngIf="error"><p>{{ error }}</p></ion-text>
+    <ion-spinner *ngIf="busy"></ion-spinner>
+    <p class="hint" *ngIf="hash.trim()">Borra la búsqueda para cambiar el orden.</p>
+    <div class="line heading">
+      <span>Orden</span><span>Nombre</span><span>Acciones</span><span></span>
+    </div>
+    <ion-reorder-group [disabled]="busy || !!hash.trim() || !validParent" (ionItemReorder)="reorder($event)">
+      <ion-item *ngFor="let p of filteredList; trackBy: trackById" lines="full" class="stage">
+        <div class="line item-line">
+          <span class="number">{{ p.data?.order }}</span>
+          <button class="name" (click)="goToTask(p)" [disabled]="busy">{{ p.data?.name }}</button>
+          <div class="actions">
+            <ion-button fill="clear" size="small" (click)="edit(p)" [disabled]="busy" aria-label="Editar">
+              <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" size="small" color="danger" (click)="remove(p)"
+              [disabled]="busy" aria-label="Eliminar">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+          <ion-reorder aria-label="Cambiar orden"></ion-reorder>
+        </div>
+      </ion-item>
+    </ion-reorder-group>
+    <p *ngIf="!busy && !filteredList.length">No hay registros para mostrar.</p>
+  </div>
+</ion-content>

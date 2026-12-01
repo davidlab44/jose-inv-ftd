@@ -1,0 +1,53 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelCoordinates()" aria-label="Volver sin seleccionar"><ion-icon slot="start" name="arrow-back-outline"></ion-icon>Volver</ion-button>
+
+    </ion-buttons>
+    <ion-title>Seleccionar ubicación</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="tank-page">
+    <div class="viewer">
+      <div #rendererContainer class="renderer"
+        (click)="onCanvasClick($event)"
+        (pointerdown)="pointerDown($event)"
+        (pointermove)="pointerMove($event)">
+      </div>
+      <div class="dimensions">6.00 m largo · Ø {{tankDiameter}} m · R {{tankRadius}} m · circ. {{circumference}} m</div>
+      <div class="area-badge">{{totalArea | number:'1.2-2'}} m²</div>
+      <div class="viewer-help">Arrastra para rotar · Click para marcar/desmarcar</div>
+    </div>
+
+    <ion-card class="panel">
+      <ion-card-header>
+        <ion-card-title>Ubicación en isotanque</ion-card-title>
+        <ion-card-subtitle>{{selectedZones.length}} zonas · {{totalArea | number:'1.2-2'}} m²</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="side-key">
+          <div><b>1</b> extremo frontal</div>
+          <div><b>2</b> lateral derecho</div>
+          <div><b>3</b> extremo posterior</div>
+          <div><b>4</b> lateral izquierdo</div>
+          <div><b>5</b> abajo</div>
+          <div><b>6</b> arriba</div>
+        </div>
+
+        <div class="selected-list" *ngIf="selectedZones.length">
+          <div><strong>Lados:</strong> {{selectedSides.join(', ')}}</div>
+          <div><strong>Zonas:</strong> {{selectedZoneNames}}</div>
+        </div>
+
+        <ion-button expand="block" color="primary" [disabled]="returning" (click)="confirmCoordinates()">
+          <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>Confirmar y regresar a tarea
+        </ion-button>
+        <ion-note color="danger" *ngIf="error">{{ error }}</ion-note>
+        <ion-button expand="block" fill="outline" color="medium" [disabled]="!selectedZones.length" (click)="clearSelection()">Limpiar selección</ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

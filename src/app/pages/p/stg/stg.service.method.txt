@@ -1,0 +1,8 @@
+// Add inside your existing StgService class. Adapt URL, HTTP client and auth headers.
+// apiUrl must be the PostgREST base URL, not the /stg endpoint.
+updateOrderBulk(idCc: number, items: { id: number; order: number }[]) {
+  return this.http.post<number>(`${this.apiUrl}/rpc/update_stg_order_bulk`, {
+    p_id_cc: idCc,
+    p_items: items
+  });
+}
