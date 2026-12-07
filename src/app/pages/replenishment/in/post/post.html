@@ -229,7 +229,7 @@
       </ion-row>
     </ion-grid>
 
-    <ion-button expand="block" (click)="post()">
+    <ion-button expand="block" (click)="post()" [disabled]="saving">
       Guardar
     </ion-button>
   </form>

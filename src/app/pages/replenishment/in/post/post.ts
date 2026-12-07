@@ -18,7 +18,7 @@ import { UmService } from '../../../../services/um.service';
 import { Product } from '../../../../interfaces/product';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, switchMap, take } from 'rxjs/operators';
 import { DateService } from '../../../../services/local/date.service';
 import { RexService } from '../../../../services/rex.service';
 import { ProdrexService } from '../../../../services/prodrex.service';
@@ -493,48 +493,58 @@ export class PostPage {
   }
 
   withdrawn:any;
-  post() {
+  saving = false;
+  async post(): Promise<void> {
+    if (this.saving) return;
     const payload: Withdrawn = createDefaultWithdrawn();
-    payload.data.shipin=this.movement.data.shipin;
-    payload.data.name=this.movement.data.name;  
-    payload.data.deliveryin=this.form.value.deliveryin;  
-    payload.data.tripin=this.form.value.tripin;  
-    payload.data.imgin=this.uploadedUrl;  
-    payload.data.datein=this.uiDate;  
-    console.log('payload',payload)
-  
-    if (!this.isValidMovementDate(payload.data.datein)) {
-      this.utilService.presentToast('fecha / año no valido','danger',800)
+    payload.data.shipin = this.movement.data.shipin;
+    payload.data.name = this.movement.data.name;
+    payload.data.deliveryin = this.form.value.deliveryin;
+    payload.data.tripin = this.form.value.tripin;
+    payload.data.imgin = this.uploadedUrl;
+    if (!this.isValidMovementDate(this.uiDate)) {
+      this.utilService.presentToast('fecha / año no valido', 'danger', 800);
       return;
     }
-
-    this.withdrawnService.post(payload.data).subscribe({
-      next: (response) => {
-        console.log("post response", response);
-        this.utilService.presentToast("registro actualizado exitosamente","success",1000);
-        this.setWithdrawnState(response[0]?.id,'in');
-        console.log('typeOf',typeof(this.ocrResponse.contenedores))
-        if((this.ocrResponse?.contenedores?.[1]?.length ?? 0) > 0) {
-          console.log('contenedores',this.ocrResponse.contenedores)
-          const container2Id=this.ccoService.getIdByName(this.ocrResponse.contenedores[1])
-          console.log('container2id', container2Id);
-          if(container2Id&&container2Id>0){
-            this.cloneWithdrawn(response[0].id,payload,container2Id);
-          }else{
-            console.log('container2id no valido')
-          }
-        }else{ 
-          this.updateUi()
-          this.utilService.presentToast("registro actualizado exitosamente","success",1000);  
-          this.router.navigate(['/app/tabs/replenishment-withdrawn-getall'],{ replaceUrl: true });  
-        }
-      },
-      error: (err) => {
-        console.error("Withdrawn post error", err);
+    payload.data.datein = this.toDateTimeValue(this.uiDate);
+    const data = {
+      note: '', shipoutName: '', ...payload.data,
+      shipinName: this.getShipNameById(payload.data.shipin), twin: 0
+    };
+    const second = this.ocrResponse?.contenedores?.[1];
+    const hasSecond = (second?.length ?? 0) > 0;
+    const secondId = hasSecond ? Number(this.ccoService.getIdByName(second)) : 0;
+    if (hasSecond && (!Number.isInteger(secondId) || secondId <= 0 || secondId === Number(data.name))) {
+      this.utilService.presentToast('Segundo isotanque no valido', 'danger', 2000);
+      return;
+    }
+    this.saving = true;
+    let firstId = 0;
+    let cloneId = 0;
+    try {
+      const response = await this.withdrawnService.post(data).pipe(take(1)).toPromise();
+      firstId = this.requireCreatedId(response);
+      if (hasSecond) {
+        cloneId = await this.cloneWithdrawn(firstId, data, secondId);
+        await this.selfPatch(firstId, data, cloneId);
+        await this.setWithdrawnState(cloneId, 'in');
       }
-    });
+      await this.setWithdrawnState(firstId, 'in');
+      this.utilService.presentToast('registro actualizado exitosamente', 'success', 1000);
+      await this.router.navigate(['/app/tabs/replenishment-withdrawn-getall'], { replaceUrl: true });
+    } catch (err) {
+      console.error('Withdrawn post error', { firstId, cloneId, err });
+      this.utilService.presentToast('Error al guardar. Verifique los registros antes de reintentar.', 'danger', 4000);
+    } finally {
+      this.saving = false;
+    }
   }
 
+  private requireCreatedId(response: any): number {
+    const id = Number(response?.[0]?.id);
+    if (!Number.isInteger(id) || id <= 0) throw new Error('ID de withdrawn no valido');
+    return id;
+  }
 
   isValidMovementDate(value: any): boolean {
     if (typeof value !== 'string' || !value.trim()) return false; 
@@ -544,18 +554,11 @@ export class PostPage {
       
 
 
-  setWithdrawnState(id:number,state:string){
-    this.withdrawnService.updateWithdrawnState(id,state).subscribe({
-      next: response => {
-        console.log('Response from server:',response);
-        this.updateUi();
-        this.utilService.presentToast("state actualizado exitosamente","success",1000);  
-        this.router.navigate(['/app/tabs/replenishment-withdrawn-getall'],{ replaceUrl: true });  
-      },
-      error: err => {
-        console.error('Error updating state:', err);
-      }
-    });
+  async setWithdrawnState(id: number, state: string): Promise<void> {
+    const response = await this.withdrawnService.updateWithdrawnState(id, state).pipe(take(1)).toPromise();
+    if (!Array.isArray(response) || !response.some(row => Number(row.id) === id && row.state === state)) {
+      throw new Error(`No se confirmo el estado de withdrawn ${id}`);
+    }
   }
 
   shipMap: Record<string, number> = {};
@@ -627,42 +630,17 @@ export class PostPage {
     console.log('movement.data2 :', this.movement);
   }
 
- async  cloneWithdrawn(idCont1:number,item: any,contenedor2Id) {
-    console.log("idCont1 pasado para clonar:", idCont1);
-    console.log("item pasado para clonar:", item);
-    console.log("contenedor2Id pasado para clonar:", contenedor2Id);
-    item.name=contenedor2Id; 
-    item.twin=idCont1; 
-    const payload =item; 
-    console.log("Payload a enviar:", payload);
-    this.withdrawnService.post(payload).subscribe({
-      next: (response) => {
-        console.log("Clone creado", response);
-        this.selfPatch(item,response[0].id);
-      },
-      error: (err) => {
-        console.error("Error al clonar", err);
-      }
-    });
+  async cloneWithdrawn(idCont1: number, data: any, contenedor2Id: number): Promise<number> {
+    const payload = { ...data, name: contenedor2Id, twin: idCont1 };
+    const response = await this.withdrawnService.post(payload).pipe(take(1)).toPromise();
+    return this.requireCreatedId(response);
   }
 
-
-  async selfPatch(item:any,twin:number) {
-    console.log("item to selfpatch ",item)
-    console.log("twin to selfpatch ",twin)
-    item.twin=twin;
-    this.withdrawnService.patch(item.id,item.data).subscribe({
-      next: (response) => {
-        console.log("Withdrawn selfpatch response", response);
-        this.utilService.presentToast("movimiento actualizado",'success',500)
-        this.updateUi();
-        this.utilService.presentToast("state actualizado exitosamente","success",1000);  
-        this.router.navigate(['/app/tabs/replenishment-withdrawn-getall'],{ replaceUrl: true }); 
-      },
-      error: (err) => {
-        console.error("Withdrawn selfpatch error", err);
-      }
-    });
+  async selfPatch(id: number, data: any, twin: number): Promise<void> {
+    const response = await this.withdrawnService.patch(id, { ...data, twin }).pipe(take(1)).toPromise();
+    if (!Array.isArray(response) || !response.some(row => Number(row.id) === id && Number(row.data?.twin) === twin)) {
+      throw new Error(`No se confirmo twin de withdrawn ${id}`);
+    }
   }
 
   private timerId: any = null;
