@@ -571,3 +571,13 @@ ion-label[style*="background-color"] {
   font-size: 11px;
   font-weight: 500;
 }
+
+.permission-debug {
+  margin: 8px;
+  padding: 10px;
+  border: 1px dashed var(--ion-color-medium);
+  border-radius: 6px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}

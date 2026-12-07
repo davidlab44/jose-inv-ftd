@@ -20,6 +20,15 @@
 </ion-header>
 
 <ion-content>
+  <div class="permission-debug">
+    <strong>DEBUG — Permisos ({{ permissionDebug.platform }})</strong>
+    <div>Cámara: <strong>{{ permissionDebug.camera }}</strong> — {{ permissionDebug.cameraReason }}</div>
+    <div>Galería: <strong>{{ permissionDebug.photos }}</strong> — {{ permissionDebug.photosReason }}</div>
+    <div *ngIf="checkingPermissions">Verificando permisos...</div>
+    <div *ngIf="permissionDebug.error">Error: {{ permissionDebug.error }}</div>
+    <ion-button size="small" fill="outline" [disabled]="checkingPermissions"
+      (click)="checkMediaPermissions(true)">Verificar / solicitar permisos</ion-button>
+  </div>
   <ion-grid>
     <ion-row>
       <ion-col size="12">
