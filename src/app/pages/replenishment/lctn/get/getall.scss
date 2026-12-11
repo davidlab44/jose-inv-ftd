@@ -38,3 +38,27 @@ ion-searchbar { --background:#f1f4f8; --border-radius:12px; padding:4px 10px; }
 }
 
 .container-chip-full { background:#343a40; color:#fff; border-color:#343a40; font-weight:800; }
+
+
+// Cambios reales de ubicación o estado de carga.
+.container-chip.diff-from-left { animation: location-from-left 1.4s ease-out both; }
+.container-chip.diff-from-right { animation: location-from-right 1.4s ease-out both; }
+.container-chip.diff-load { animation: location-load-change 1.4s ease-out both; }
+@keyframes location-from-left {
+  0% { transform:translateX(-24px) scale(.85); opacity:.35; box-shadow:0 0 0 4px rgba(0,150,100,.45); }
+  35% { transform:translateX(0) scale(1.12); opacity:1; box-shadow:0 0 0 7px rgba(0,150,100,.25); }
+  100% { transform:none; opacity:1; box-shadow:0 0 0 0 transparent; }
+}
+@keyframes location-from-right {
+  0% { transform:translateX(24px) scale(.85); opacity:.35; box-shadow:0 0 0 4px rgba(0,150,100,.45); }
+  35% { transform:translateX(0) scale(1.12); opacity:1; box-shadow:0 0 0 7px rgba(0,150,100,.25); }
+  100% { transform:none; opacity:1; box-shadow:0 0 0 0 transparent; }
+}
+@keyframes location-load-change {
+  0%, 100% { transform:none; box-shadow:0 0 0 0 transparent; }
+  30% { transform:scale(1.12); box-shadow:0 0 0 5px rgba(230,155,25,.55); }
+  65% { transform:none; box-shadow:0 0 0 3px rgba(230,155,25,.25); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .container-chip.diff-from-left, .container-chip.diff-from-right, .container-chip.diff-load { animation:none; outline:2px solid #15966a; }
+}

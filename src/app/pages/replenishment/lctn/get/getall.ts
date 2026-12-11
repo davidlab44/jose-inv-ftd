@@ -38,6 +38,9 @@ export class GetallPage implements OnDestroy {
   private mqttError='';
   mqttConnected=false;
   private clock:any=null;
+  private previousStates=new Map<string,{key:LocationKey;loadState:LoadState}>();
+  private changes=new Map<string,{kind:'move'|'load';direction:number;distance:number;timer:any}>();
+  private baselineReady=false;
 
   ccoMap:CcoMap={};
   ios:boolean=false;
@@ -95,6 +98,10 @@ export class GetallPage implements OnDestroy {
     if(this.ccoSub) { this.ccoSub.unsubscribe(); this.ccoSub=null; }
     if(this.clock!==null) { clearInterval(this.clock); this.clock=null; }
     this.llService.disconnect();
+    this.changes.forEach(change=>clearTimeout(change.timer));
+    this.changes.clear();
+    this.previousStates.clear();
+    this.baselineReady=false;
   }
   private updateView():void {
     this.errorMessage=[this.ccoError,this.mqttError].filter(Boolean).join(' ');
@@ -258,10 +265,9 @@ export class GetallPage implements OnDestroy {
   rebuildList():void {
     if (!this.ccoReady || !this.mqttReady) return;
     const term=(this.hash||'').trim().toLowerCase();
-    this.fltCcoList=this.ccoList.filter(item=>{
-      if (!term) return true;
-      return Object.values(item?.data||{}).some(value=>String(value).toLowerCase().includes(term));
-    }).map(item=>{
+    // Comparar todo el catálogo, independientemente del buscador.
+    const nextStates=new Map<string,{key:LocationKey;loadState:LoadState}>();
+    const all=this.ccoList.map(item=>{
       const {wdn}=this.getCycle(item.id);
       const events=this.getEvents(item.id);
       const sorted=[...events].sort((a,b)=>b.timestamp-a.timestamp);
@@ -274,9 +280,29 @@ export class GetallPage implements OnDestroy {
       const key:LocationKey=latest?.key||'sai';
       lct[key]=true;
       const loadState=this.getLoadState(key,wdn,latest);
-      return {...item,data:{...item.data,lct,lctEvents:events,lctLatest:latest,
-        loadState,isFull:loadState==='full'}};
+      const id=String(item.id);
+      const previous=this.previousStates.get(id);
+      nextStates.set(id,{key,loadState});
+      if(this.baselineReady && previous && (previous.key!==key || previous.loadState!==loadState)) {
+        const old=this.changes.get(id);
+        if(old) clearTimeout(old.timer);
+        const distance=this.columns.findIndex(c=>c.key===previous.key)-this.columns.findIndex(c=>c.key===key);
+        const change={kind:(distance?'move':'load') as 'move'|'load',direction:Math.sign(distance),distance,timer:null as any};
+        change.timer=setTimeout(()=>{
+          if(this.changes.get(id)===change) {
+            this.changes.delete(id);
+            this.fltCcoList=this.fltCcoList.map(row=>String(row.id)===id?{...row,locationDiff:null}:row);
+          }
+        },1400);
+        this.changes.set(id,change);
+      }
+      const change=this.changes.get(id);
+      return {...item,locationDiff:change?{kind:change.kind,direction:change.direction,distance:change.distance}:null,
+        data:{...item.data,lct,lctEvents:events,lctLatest:latest,loadState,isFull:loadState==='full'}};
     });
+    this.previousStates=nextStates;
+    this.baselineReady=true;
+    this.fltCcoList=all.filter((item,index)=>!term || Object.values(this.ccoList[index]?.data||{}).some(value=>String(value).toLowerCase().includes(term)));
     console.log('fltCcoList rebuilded',this.fltCcoList);
   }
 

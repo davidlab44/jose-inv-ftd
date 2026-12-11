@@ -38,6 +38,9 @@
         <tr *ngFor="let item of fltCcoList; trackBy:trackById">
           <td *ngFor="let column of columns" [class.active-cell]="item.data.lct[column.key]">
             <button *ngIf="item.data.lct[column.key]" type="button" class="container-chip" [class.container-chip-full]="item.data.isFull"
+              [class.diff-from-left]="item.locationDiff?.kind === 'move' && item.locationDiff.direction < 0"
+              [class.diff-from-right]="item.locationDiff?.kind === 'move' && item.locationDiff.direction > 0"
+              [class.diff-load]="item.locationDiff?.kind === 'load'"
               [attr.title]="item.data.loadState === 'full' ? 'Lleno' : (item.data.loadState === 'empty' ? 'Vacío' : 'Sin confirmar')" (click)="patchItem(item)">
               <span>{{ item.data.name }}</span>
             </button>
