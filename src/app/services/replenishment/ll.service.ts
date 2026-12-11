@@ -1,6 +1,7 @@
 import { Injectable, NgZone, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { connect, MqttClient } from 'mqtt';
+//import { connect, MqttClient } from 'mqtt';
+import mqtt, { MqttClient } from 'mqtt';
 
 export interface LlSnapshot {
   io: any[] | null;
@@ -43,7 +44,7 @@ export class LlService implements OnDestroy {
   connect(): void {
     if (this.client) return;
     this.update({connected:false, error:''});
-    const client = connect(this.url, {
+    const client = mqtt.connect(this.url, {
       username:'tcn2', password:'12345', clean:true,
       reconnectPeriod:3000, connectTimeout:10000, resubscribe:false
     });

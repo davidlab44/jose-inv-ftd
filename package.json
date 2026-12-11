@@ -55,7 +55,7 @@
     "fuse.js": "^7.5.0",
     "jsbarcode": "^3.12.1",
     "jspdf": "^3.0.4",
-    "mqtt": "^4.3.7",
+    "mqtt": "5.14.0",
     "rxjs": "^7.8.0",
     "signature_pad": "^5.1.2",
     "svg2pdf.js": "^2.6.0",

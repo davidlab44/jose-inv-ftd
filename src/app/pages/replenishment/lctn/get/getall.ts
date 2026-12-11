@@ -108,8 +108,11 @@ export class GetallPage implements OnDestroy {
     this.llService.refresh();
     this.ccoSub=this.ccoService.getAll().subscribe({
       next:r=>{
-        this.ccoList=Array.isArray(r)?r:[];
-        this.ccoReady=true;
+        this.ccoList = Array.isArray(r) ? r : [];
+        this.ccoList = this.ccoList.filter(
+          it => it.data?.id_cc === 1
+        );
+        this.ccoReady = true;
         this.updateView();
       },
       error:err=>{
