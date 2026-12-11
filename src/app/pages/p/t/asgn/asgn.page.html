@@ -26,10 +26,15 @@
         <ion-label class="ion-text-wrap" (click)="open(p)">{{ p.data.name }}
           <p>{{ contextLabel(p) }}</p>
           <ion-note color="warning" *ngIf="p.data.status === 'pr'">Requiriendo revisión QA</ion-note>
+          <ion-note color="success" *ngIf="p.data.status === 'apv'">Aprobada</ion-note>
           <p *ngIf="p.data.asgn?.length">Asignados: {{ p.data.asgn.length }}</p>
         </ion-label>
         <ion-buttons slot="end">
-         <ion-button (click)="goToPullRequest(p)" [disabled]="busy || !!draft" aria-label="Solicitar revisión QA">
+         <ion-button *ngIf="p.i !== 1 && p.data.status === 'pr'" (click)="goToQa(p)"
+                     [disabled]="busy || !!draft" color="success" aria-label="Aprobar tarea QA">
+           <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+         </ion-button>
+         <ion-button *ngIf="p.i !== 1 && p.data.status !== 'apv'" (click)="goToPullRequest(p)" [disabled]="busy || !!draft" aria-label="Solicitar revisión QA">
             <ion-icon slot="icon-only" name="clipboard-outline"></ion-icon>
          </ion-button>
          <ion-button (click)="open(p, true)" [disabled]="busy" aria-label="Clonar">

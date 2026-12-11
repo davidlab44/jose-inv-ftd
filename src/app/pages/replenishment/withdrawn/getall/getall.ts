@@ -1,5 +1,3 @@
-import { Camera } from '@capacitor/camera';
-import { Capacitor } from '@capacitor/core';
 import { ChangeDetectorRef } from '@angular/core';
 import { Component, ViewChild, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
@@ -134,103 +132,6 @@ export class GetallPage implements OnInit {
 
   ionViewWillEnter() {
     this.getAll();
-  }
-
-  permissionDebug = {
-    platform: Capacitor.getPlatform(),
-    camera: 'unknown',
-    photos: 'unknown',
-    cameraReason: 'Pendiente de verificación',
-    photosReason: 'Pendiente de verificación',
-    error: ''
-  };
-  checkingPermissions = false;
-  private requestedPermissions = new Set<string>();
-
-  ionViewDidEnter() {
-    void this.checkMediaPermissions();
-    console.log('debuging jose');
-  }
-
-  private permissionReason(state: string): string {
-    switch (state) {
-      case 'granted': return 'Permiso concedido por la plataforma.';
-      case 'limited': return 'Acceso limitado a las fotos seleccionadas.';
-      case 'denied': return 'Permiso denegado; puede requerir ajustes del sistema.';
-      case 'prompt': return 'Permiso aún no concedido; se puede solicitar.';
-      case 'prompt-with-rationale': return 'El sistema indica que debe explicarse la solicitud.';
-      default: return 'Estado no confirmado por la plataforma.';
-    }
-  }
-
-  async checkMediaPermissions(manual = false): Promise<void> {
-    if (this.checkingPermissions) return;
-    this.checkingPermissions = true;
-    this.permissionDebug.error = '';
-    try {
-      if (!Capacitor.isNativePlatform()) {
-        this.permissionDebug.camera = 'unknown';
-        this.permissionDebug.photos = 'not-applicable';
-        this.permissionDebug.photosReason = 'En web, el selector de archivos no requiere permiso global de galería.';
-        this.permissionDebug.cameraReason = 'En web, el permiso se solicita al abrir la cámara; requiere HTTPS o localhost.';
-        try {
-          if (navigator.permissions) {
-            const result = await navigator.permissions.query({ name: 'camera' as PermissionName });
-            this.permissionDebug.camera = result.state;
-            this.permissionDebug.cameraReason = this.permissionReason(result.state);
-          }
-        } catch { /* Algunos navegadores no permiten consultar camera. */ }
-        if (this.permissionDebug.camera !== 'granted' &&
-            this.permissionDebug.camera !== 'denied' &&
-            (manual || !this.requestedPermissions.has('camera'))) {
-          this.requestedPermissions.add('camera');
-          if (!navigator.mediaDevices?.getUserMedia) {
-            this.permissionDebug.cameraReason = 'getUserMedia no disponible; revisar HTTPS y navegador.';
-          } else {
-            try {
-              const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-              stream.getTracks().forEach(track => track.stop());
-              this.permissionDebug.camera = 'granted';
-              this.permissionDebug.cameraReason = 'Acceso a cámara comprobado; cámara liberada.';
-            } catch (error) {
-              this.permissionDebug.cameraReason = String(error);
-              if (navigator.permissions) {
-                try {
-                  this.permissionDebug.camera = (await navigator.permissions.query({ name: 'camera' as PermissionName })).state;
-                } catch { /* Estado no verificable. */ }
-              }
-            }
-          }
-        }
-        return;
-      }
-      for (const permission of ['camera', 'photos'] as const) {
-        try {
-          const current = await Camera.checkPermissions();
-          const state = current[permission];
-          if (state !== 'granted' && state !== 'limited' &&
-              (manual || !this.requestedPermissions.has(permission))) {
-            this.requestedPermissions.add(permission);
-            await Camera.requestPermissions({ permissions: [permission] });
-          }
-        } catch (error) {
-          this.permissionDebug.error += `${permission}: ${String(error)} `;
-        }
-      }
-      const result = await Camera.checkPermissions();
-      this.permissionDebug.camera = result.camera;
-      this.permissionDebug.photos = result.photos;
-      this.permissionDebug.cameraReason = this.permissionReason(result.camera);
-      this.permissionDebug.photosReason = this.permissionReason(result.photos);
-    } catch (error) {
-      this.permissionDebug.camera = 'unknown';
-      this.permissionDebug.photos = 'unknown';
-      this.permissionDebug.cameraReason = 'No se pudo verificar el permiso.';
-      this.permissionDebug.photosReason = 'No se pudo verificar el permiso.';
-      this.permissionDebug.error = String(error);
-    } finally {
-      this.checkingPermissions = false;
-    }
   }
 
   getAll() {

@@ -109,6 +109,15 @@ const routes: Routes = [
         ]   
       },
       {
+        path: 'rpl-lctn-get',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../replenishment/lctn/get/getall.module').then(m =>m.GetallModule)
+          }
+        ]   
+      },
+      {
         path: 'ats-ats-post',
         children: [
           {
@@ -224,7 +233,8 @@ const routes: Routes = [
             /*loadChildren:()=>import('../mnt/boss/getall/getall.module').then(m =>m.GetallModule)*/
           /*}*/
         /*]*/
-       /*}, */    {
+       /*}, */   
+     {
         path: 'mnt-boss-post',
         children: [
           {
@@ -615,7 +625,7 @@ const routes: Routes = [
         ]
       },
 
-     {
+      {
         path: 'p-t-pr',
         children: [
           {
@@ -625,13 +635,33 @@ const routes: Routes = [
         ]
       },
 
-
       {
+        path: 'p-t-dsb',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/t/dsb/dsb.module').then(m => m.DsbPageModule)
+          }
+        ]
+      },
+
+
+     {
         path: 'p-exc-end',
         children: [
           {
             path: '',
             loadChildren: () => import('../p/exc/end/patch.module').then(m =>m.PatchModule )
+          }
+        ]   
+      },
+
+     {
+        path: 'p-v-v',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/v/project-resources/project-resources.module').then(m =>m.ProjectResourcesModule )
           }
         ]   
       },
@@ -650,4 +680,3 @@ const routes: Routes = [
   exports: [RouterModule]
 })
 export class TabsPageRoutingModule { }
-

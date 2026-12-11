@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { PhotoService } from './services/asset/photo.service';
+import { Component, OnInit, ViewEncapsulation, HostListener } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { SwUpdate } from '@angular/service-worker';
@@ -49,6 +50,11 @@ export class AppComponent implements OnInit {
        title: 'Reabastecimiento',
        url: '/app/tabs/asset-supply-reorder',
        icon: 'layers'
+     },
+     {
+       title: 'Dashboard',
+       url: '/app/tabs/p-t-dsb',
+       icon: 'desktop'
      },
      {
        title: 'Tareas',
@@ -168,7 +174,7 @@ export class AppComponent implements OnInit {
    },
    {
      title: 'Ubicación',
-     url: '/app/tabs/rpl-geo-get',
+     url: '/app/tabs/rpl-lctn-get',
      icon: 'golf'
    },
    {
@@ -297,6 +303,11 @@ export class AppComponent implements OnInit {
      icon: 'swap-horizontal'
    },
    {
+     title: 'Dashboard',
+     url: '/app/tabs/p-t-dsb',
+     icon: 'desktop'
+   },
+   {
      title: 'Plexa',
      url: '/app/tabs/replenishment-withdrawn-getall',
      icon: 'git-commit'
@@ -320,6 +331,7 @@ export class AppComponent implements OnInit {
   storedObject:any;
 
   constructor(
+    public photoService: PhotoService,
     private menu: MenuController,
     private platform: Platform,
     private router: Router,
@@ -357,7 +369,13 @@ export class AppComponent implements OnInit {
     }
   }
 
+  @HostListener('document:visibilitychange')
+  refreshMediaPermissions() {
+    if (!document.hidden) void this.photoService.checkMediaPermissions();
+  }
+
   async ngOnInit() {
+    void this.platform.ready().then(() => this.photoService.checkMediaPermissions(false));
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.storedObject = this.userService.getStoredUserInfo();  

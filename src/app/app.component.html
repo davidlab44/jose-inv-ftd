@@ -1,6 +1,14 @@
 
 
 <ion-app [class.ion-palette-dark]="dark">
+<!--  <div style="flex: 0 0 auto; z-index: 10; padding: 6px; font-size: 11px; background: var(--ion-background-color, white); overflow-wrap: anywhere;">-->
+    <!--<strong>DEBUG GLOBAL — {{ photoService.permissionDebug.platform }}</strong>-->
+    <!--<div>Cámara: {{ photoService.permissionDebug.camera }} — {{ photoService.permissionDebug.cameraReason }}</div>-->
+    <!--<div>Galería: {{ photoService.permissionDebug.photos }} — {{ photoService.permissionDebug.photosReason }}</div>-->
+    <!--<div *ngIf="photoService.permissionDebug.error">Error: {{ photoService.permissionDebug.error }}</div>-->
+    <!--<ion-button size="small" fill="outline" [disabled]="photoService.checkingPermissions"-->
+      <!--(click)="photoService.checkMediaPermissions(true)">Verificar / solicitar cámara</ion-button>-->
+  <!--</div>-->
 
 <!--<ion-split-pane contentId="main-content" [when]="showSplitPane" *ngIf="showMenu"  >-->
    <ion-split-pane contentId="main-content" *ngIf="showMenu" >  

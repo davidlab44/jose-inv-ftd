@@ -21,7 +21,7 @@ export class  TService{
   }
 
   getOne(id: number): Observable<any> {
-    const url = `${this.apiUrl}/${this.model}?id=eq.${id}`;
+    const url = `${this.apiUrl}/${this.model}?i=eq.${id}`;
     return this.http.get<any[]>(url);
   }
 
@@ -43,7 +43,7 @@ export class  TService{
       .set('data->>id_p_stg', `eq.${ctx.id_p_stg}`)
       .set('data->>id_cco', `eq.${ctx.id_cco}`)
       .set('data->>id_cc', `eq.${ctx.id_cc}`)
-      .set('order', 'created_at.desc,id.desc')
+      .set('order', 'created_at.desc,i.desc')
       .set('limit', '21')
       .set('offset', String(offset));
     if (hash) {
@@ -101,7 +101,7 @@ export class  TService{
   }
 
   patch(id: number, updatedElement: any): Observable<any> {
-    const url = `${this.apiUrl}/${this.model}?id=eq.${id}`;
+    const url = `${this.apiUrl}/${this.model}?i=eq.${id}`;
     const body = {
       data: updatedElement
     };
@@ -137,13 +137,25 @@ export class  TService{
 
 
   delete(id: number): Observable<any> {
-    const url = `${this.apiUrl}/${this.model}?id=eq.${id}`;
+    const url = `${this.apiUrl}/${this.model}?i=eq.${id}`;
     return this.http.delete(url, {
       headers: { 'Content-Type': 'application/json' }
     });
   }
 
 
+
+
+  getByI(i: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/${this.model}?i=eq.${i}`);
+  }
+
+  patchApproval(i: number, data: any, state?: string): Observable<any> {
+    const body = state === undefined ? { data } : { data, state };
+    return this.http.patch(`${this.apiUrl}/${this.model}?i=eq.${i}`, body, {
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' }
+    });
+  }
 
 
 }

@@ -570,7 +570,10 @@ export class PatchPage {
     }
     const { progress$, url$ } = this.photoService.uploadBase64Image(base64Image,'fotos');
     progress$.subscribe({
-      next: (p) => this.uploadProgress = p,
+      next: (p) => {
+        this.uploadProgress = p
+        //console.log('respuesta imagen es:',p)
+      },
       error: (err) => {
         console.error('Error subiendo imagen', err);
         //this.uploading = false;
@@ -578,7 +581,9 @@ export class PatchPage {
     });
     url$.subscribe({
       next: (url) => {
-        this.uploadedUrl = url;
+        this.uploadedUrl = url
+        this.movement.data.imgout=this.uploadedUrl
+        //console.log('url:',url)
       },
       error: (err) => {
         console.error('Error obteniendo URL', err);

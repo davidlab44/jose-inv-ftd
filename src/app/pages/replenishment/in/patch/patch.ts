@@ -120,19 +120,6 @@ export class PatchPage {
     });
   }
 
-
-/*  initForm() {*/
-    /*this.form = this.fb.group({*/
-      /*id: [null],*/
-      /*deliveryin: [''],*/
-      /*datein: [''],*/
-      /*tripin: [''],*/
-      /*shipin: [0],*/
-    /*});*/
-  /*}*/
-
-
-
   ionViewWillEnter() {
     this.form.patchValue({
       id: this.movement?.id ?? null,
@@ -148,20 +135,6 @@ export class PatchPage {
     this.getAllCco();
   }
 
-
-  /*ionViewWillEnter() {*/
-    /*this.form.patchValue({*/
-      /*id: this.movement?.id ?? null,*/
-      /*deliveryin: this.movement?.data?.deliveryin ?? '',*/
-      /*datein: this.movement?.data?.datein ?? '',*/
-      /*tripin: this.movement?.data?.tripin ?? '',*/
-      /*shipin: this.movement?.data?.shipin ?? null,*/
-    /*});*/
-    /*this.getShip();*/
-    /*this.loadCcos();         */
-    /*this.getAllCco();*/
-  /*}*/
-
   resetForm(): void {
     this.uploadedUrl=''; 
     this.form.reset({
@@ -173,7 +146,6 @@ export class PatchPage {
     });
     this.uploadProgress = 0; 
     this.uploadedUrl= null;
-    //this.uploading = false;
   }
 
   slideOpts = {
@@ -212,65 +184,6 @@ export class PatchPage {
 
   uploadProgress = 0;
   uploadedUrl: string | null = null;
-  //uploading = false;
-
-  /*async takePhotoAndUpload() {*/
-    /*this.uploading = true;*/
-    /*this.uploadProgress = 0;*/
-    /*this.uploadedUrl = null;*/
-    /*const base64Image = await this.photoService.takePicture();*/
-    /*if (!base64Image) {*/
-      /*this.uploading = false;*/
-      /*console.error('No se pudo obtener la imagen');*/
-      /*return;*/
-    /*}*/
-    /*const { progress$, url$ } = this.photoService.uploadBase64Image(base64Image,'fotos');*/
-    /*progress$.subscribe({*/
-      /*next: (p) => this.uploadProgress = p,*/
-      /*error: (err) => {*/
-        /*console.error('Error subiendo imagen', err);*/
-        /*this.uploading = false;*/
-      /*}*/
-    /*});*/
-    /*url$.subscribe({*/
-      /*next: (url) => {*/
-        /*this.uploadedUrl = url;*/
-        /*this.launchOcr(url);*/
-      /*},*/
-      /*error: (err) => {*/
-        /*console.error('Error obteniendo URL', err);*/
-      /*},*/
-      /*complete: () => {*/
-        /*this.uploading = false;*/
-      /*}*/
-    /*});*/
-  /*}*/
-
-  /*async pickImageAndUpload() {*/
-    /*this.uploading = true;*/
-    /*this.uploadProgress = 0;*/
-    /*this.uploadedUrl = null;*/
-    /*const base64Image = await this.photoService.pickImage();*/
-    /*if (!base64Image) {*/
-      /*this.uploading = false;*/
-      /*return;*/
-    /*}*/
-    /*const { progress$, url$ } = this.photoService.uploadBase64Image(base64Image,'fotos');*/
-    /*progress$.subscribe(p => this.uploadProgress = p);*/
-    /*url$.subscribe({*/
-      /*next: (url) => {*/
-        /*this.uploadedUrl = url;*/
-        /*this.launchOcr(url);*/
-      /*},*/
-      /*error: (err) => {*/
-        /*console.error('Error upload', err);*/
-        /*this.uploading = false;*/
-      /*},*/
-      /*complete: () => {*/
-        /*this.uploading = false;*/
-      /*}*/
-    /*});*/
-  /*}*/
 
   rawImage:string | null=null;
   contenedores:any[]=[];
@@ -304,7 +217,6 @@ export class PatchPage {
         console.log('abb obtenida del trip:', res.data.tripin.slice(0,2).toUpperCase());
         console.log('are equals:',  this.shipList[2].data.abb===res.data.tripin.slice(0,2).toUpperCase());
         console.log('are equals:', res.data.tripin.slice(0,2).toUpperCase()==this.shipList[2].data.abb);
-        //const shipin=this.shipService.findShipByAbbreviation(this.shipList,res.data.tripin.slice(0,2).toUpperCase()); 
 
         this.movement.data = {
           ...this.movement.data,
@@ -349,7 +261,7 @@ export class PatchPage {
     });
   }
 
-  thersIsSomeCCoLikeThis(ccoNamehash:string):boolean{ //esto hace la comparación contra la fuente de verdad
+  thersIsSomeCCoLikeThis(ccoNamehash:string):boolean{ 
     return (this.ccoList||[]).some(item=>
       (item?.data?.name||'').match(/\d+-\d+$/)?.[0]===ccoNamehash
     );
@@ -366,8 +278,6 @@ export class PatchPage {
     console.log('uploadedUrl',this.uploadedUrl)
     payload.imgin=this.uploadedUrl;
     console.log("payload to patch =>", payload);
-  
-
     if (!this.isValidMovementDate(this.movement.data.datein)) {
       this.utilService.presentToast('fecha / año no valido','danger',800)
       return;
@@ -413,9 +323,6 @@ export class PatchPage {
     this.shipService.getAll().subscribe(resp => {
       this.shipList = resp;
       console.log('shipList',this.shipList);
-/*      this.form.patchValue({*/
-        /*shipin: this.getShipNameById(this.movement.data.shipin) ?? null,*/
-      /*});*/
       this.shipNombreEsp=this.getShipNameById(this.movement.data.shipin)
     });
   }
@@ -435,7 +342,6 @@ export class PatchPage {
     console.log('Ship seleccionado =>', selectedShip);
     this.movement.data.shipin=selectedId;
     this.shipNombreEsp=this.getShipNameById(this.movement.data.shipin);
-    //this.shipId=selectedId;
   }
 
   onCcoSearch(text: string) {
@@ -469,7 +375,7 @@ export class PatchPage {
       }     
     });     
   }   
-  filteredList: any[] = [];     //lista filtrada
+  filteredList: any[] = [];
   getAllCco(){
     this.ccoService.getAll().subscribe({
       next: (response: any[]) => {
@@ -481,12 +387,10 @@ export class PatchPage {
       }
     });
   }
-  ccoName: string  | null=null;   // nombre a mostrar
+  ccoName: string  | null=null;
   selectCco(item: any) {
     this.cco = item;
-    //this.ccoName = item.data.name;
     this.movement.data.name = item.id;
-    //actualizar movement (muy importante en tu flujo)
     console.log('item pasado:', item);
     this.ccoName=this.getCcoNameById(item.id);
     this.filteredList=[];
@@ -538,44 +442,18 @@ export class PatchPage {
     return text?.replace(/^IMO\s+\d+\s*/i, '').trim() ?? '';
   }
 
-
-  async takePhotoAndUpload(): Promise<void> {                                                                                                       
-      //if (this.uploading) return;
-      //this.uploading = true;
-      try {
-        const base64Image = await this.photoService.takePicture();
-        if (!base64Image) {
-          //this.uploading = false;
-          return;
-        }
-        this.launchOcr(base64Image);
-      } catch (error) {
-        console.error('Error capturando imagen:', error);
-        //this.uploading = false;
+  async takePhotoAndUpload(): Promise<void> { 
+    try {
+      const base64Image = await this.photoService.takePicture();
+      if (!base64Image) {
+        return;
       }
+      this.launchOcr(base64Image);
+    } catch (error) {
+      console.error('Error capturando imagen:', error);
     }
-    
-    /*launchOcr(base64Image: string): void {*/
-      /*console.time('OCR_PROCESS');*/
-      /*console.log('Base64 length:', base64Image.length);*/
-      /*console.log('Base64 prefix:', base64Image.substring(0, 30));*/
-      /*this.ocrService.postIn(base64Image).subscribe({*/
-        /*next: (response) => {*/
-          /*console.timeEnd('OCR_PROCESS');*/
-          /*console.log('OCR JSON COMPLETO:', response);*/
-        /*},*/
-        /*error: (error) => {*/
-          /*console.timeEnd('OCR_PROCESS');*/
-          /*console.error('OCR ERROR:', {*/
-            /*status: error.status,*/
-            /*message: error.message,*/
-            /*response: error.error*/
-          /*});*/
-        /*}*/
-      /*});*/
-    /*}*/
-      
-
+  }
+  
   async postImage(image:any) {
     const base64Image = image;
     if (!base64Image) {
@@ -604,16 +482,12 @@ export class PatchPage {
     });
   }
 
-
-
   uiDate:any='2011-11-11T11:11:11.776966-05:00'; 
-  //uiDate:any=this.localDateTime(new Date());
   maxDate = this.localDateTime(new Date());
   minDate = this.getMinDate();
   years = Array.from({ length: 3 }, (_, i) => new Date().getFullYear() - i);
   datePickerOpen = false;
   pendingDate = this.uiDate;
-
 
   toDateTimeValue(value: any): string {
     if (!value) return '';
@@ -671,20 +545,10 @@ export class PatchPage {
     this.form?.patchValue({ datein: value });
   }
 
-  /*closeDatePicker*/
-  /*onChange(event: any) {*/
-    /*console.log(event.detail.value);*/
-    /*this.uiDate=event.detail.value;*/
-    /*this.movement.data.datein=event.detail.value;*/
-  /*}*/
-
   async pickImageAndUpload(): Promise<void> {
-    //if (this.uploading) return;
-    //this.uploading = true;   
     try {   
       const base64Image = await this.photoService.pickImage();
       if (!base64Image) {    
-        //this.uploading = false;
         return;
       }     
       this.launchOcr(base64Image);  

@@ -1,0 +1,55 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-searchbar placeholder="Buscar tarea o usuario" [value]="hash"
+      (ionInput)="onSearch($event.detail.value)"></ion-searchbar>
+    <ion-buttons slot="end">
+      <ion-button (click)="load()" [disabled]="busy" aria-label="Actualizar">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="shell">
+    <h2>Tareas en ejecución</h2>
+    <div class="summary">
+      <div><small>Tareas activas</small><strong>{{ rows.length }}</strong></div>
+      <div><small>Usuarios asignados</small><strong>{{ userCount }}</strong></div>
+    </div>
+    <ion-progress-bar *ngIf="busy && !rows.length" type="indeterminate"></ion-progress-bar>
+    <p class="warning" *ngIf="error">{{ error }}</p>
+    <p class="warning" *ngIf="catalogWarning">{{ catalogWarning }}</p>
+    <p class="warning" *ngIf="conflicts">Hay asignaciones duplicadas en el backend: {{ conflicts }}.</p>
+    <div class="head"><span>Tarea</span><span>Usuario</span><span>Tiempo</span></div>
+    <section class="task" *ngFor="let row of visible; trackBy: trackTask">
+      <div class="description">
+        <strong>{{ row.name }}</strong>
+        <div class="photos" *ngIf="row.photos.length">
+          <img *ngFor="let photo of row.photos" [src]="photo" loading="lazy"
+            (error)="hideImage($event)" alt="Fotografía inicial">
+        </div>
+      </div>
+      <div class="workers">
+        <div class="worker" *ngFor="let w of row.workers; trackBy: trackWorker">
+          <div class="person">
+            <div class="avatar">
+              <ion-icon name="person-outline"></ion-icon>
+              <img *ngIf="w.img" [src]="w.img" loading="lazy" (error)="hideImage($event)" alt="">
+            </div>
+            <span>{{ w.name }}</span>
+          </div>
+          <div class="elapsed" [class.approximate]="w.approximate"
+            [attr.title]="w.approximate ? 'Tiempo aproximado o desconocido' : 'Tiempo de asignación'">
+            {{ w.elapsed }}<small *ngIf="w.approximate && w.since !== null">*</small>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p class="empty" *ngIf="!busy && !visible.length">No hay tareas asignadas que mostrar.</p>
+    <!--<p class="legend">* Tiempo aproximado para asignaciones antiguas. --:--:-- indica inicio desconocido.</p>-->
+  </div>
+</ion-content>

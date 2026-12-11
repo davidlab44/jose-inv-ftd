@@ -1,0 +1,133 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-buttons *ngIf="!showSearchbar" slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-searchbar placeholder="Buscar" [value]="hash" (ionInput)="onSearch($event.detail.value)">
+    </ion-searchbar>
+    <ion-buttons slot="end">
+         <ion-button *ngIf="p.i !== 1 && p.data.status === 'pr'" (click)="goToQa(p)"
+                     [disabled]="busy || !!draft" color="success" aria-label="Aprobar tarea QA">
+           <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+         </ion-button>
+      <ion-button (click)="load()" [disabled]="busy" aria-label="Actualizar">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="createTask()" [disabled]="busy || !!draft" aria-label="Crear tarea">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <div class="shell">
+    <h2>Tareas</h2>
+    <ion-progress-bar *ngIf="busy" type="indeterminate"></ion-progress-bar>
+    <ion-note color="danger" *ngIf="error">{{ error }}</ion-note>
+    <ion-list>
+      <ion-item *ngFor="let p of tList; trackBy: trackById">
+        <ion-note slot="start">{{ p.i }}</ion-note>
+        <ion-label class="ion-text-wrap" (click)="open(p)">{{ p.data.name }}
+          <p>{{ contextLabel(p) }}</p>
+          <ion-note color="warning" *ngIf="p.data.status === 'pr'">Requiriendo revisión QA</ion-note>
+          <ion-note color="success" *ngIf="p.data.status === 'apv'">Aprobada</ion-note>
+          <p *ngIf="p.data.asgn?.length">Asignados: {{ p.data.asgn.length }}</p>
+        </ion-label>
+        <ion-buttons slot="end">
+         <ion-button *ngIf="p.i !== 1 && p.data.status !== 'apv'" (click)="goToPullRequest(p)" [disabled]="busy || !!draft" aria-label="Solicitar revisión QA">
+            <ion-icon slot="icon-only" name="clipboard-outline"></ion-icon>
+         </ion-button>
+         <ion-button (click)="open(p, true)" [disabled]="busy" aria-label="Clonar">
+            <ion-icon slot="icon-only" name="copy-outline"></ion-icon>
+          </ion-button>
+          <ion-button (click)="open(p)" [disabled]="busy" aria-label="Editar">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button color="danger" (click)="remove(p)" [disabled]="busy" aria-label="Eliminar">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-item>
+    </ion-list>
+    <p *ngIf="!busy && !tList.length">No hay tareas.</p>
+    <div class="pager">
+      <ion-button fill="clear" (click)="move(-1)" [disabled]="busy || page === 0">Anterior</ion-button>
+      <span>Página {{ page + 1 }}</span>
+      <ion-button fill="clear" (click)="move(1)" [disabled]="busy || !more">Siguiente</ion-button>
+    </div>
+  </div>
+</ion-content>
+<ion-modal [isOpen]="!!draft && !selectingTank" [backdropDismiss]="false" >
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>{{ editing ? 'Editar tarea' : 'Nueva tarea' }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="close()" [disabled]="busy || uploading">Cerrar</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding" *ngIf="draft">
+      <ion-note>{{ contextLabel(draft) }}</ion-note>
+      <ion-item>
+        <ion-label position="stacked">Nombre *</ion-label>
+        <ion-textarea [(ngModel)]="draft.name" [autoGrow]="true"></ion-textarea>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">Ubicación en isotanque (opcional)</ion-label>
+        <ion-label class="ion-text-wrap">{{ locationLabel }}</ion-label>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-button (click)="selectTank()" [disabled]="busy || uploading || selectingTank">
+          <ion-icon slot="start" name="cube-outline"></ion-icon> Seleccionar en 3D
+        </ion-button>
+        <ion-button *ngIf="location" fill="clear" color="medium" (click)="location = null"
+          [disabled]="busy || uploading">Quitar</ion-button>
+      </ion-item>
+      <h3>Usuarios asignados (opcional)</h3>
+      <div class="assigned-users">
+        <ion-chip *ngFor="let id of draft.asgn" (click)="toggleUser(id, false)" [disabled]="busy || uploading">
+          <ion-label>{{ userLabel(id) }}</ion-label>
+          <ion-icon name="close-circle"></ion-icon>
+        </ion-chip>
+        <ion-note *ngIf="!draft.asgn.length">Sin usuarios asignados</ion-note>
+      </div>
+      <ion-searchbar placeholder="Buscar usuario" [value]="userHash"
+        (ionInput)="userHash = $event.detail.value || ''"></ion-searchbar>
+      <ion-progress-bar *ngIf="usersLoading" type="indeterminate"></ion-progress-bar>
+      <ion-note color="danger" *ngIf="usersError">{{ usersError }}</ion-note>
+      <ion-button *ngIf="usersError" fill="clear" (click)="loadUsers()">Reintentar</ion-button>
+      <div class="user-list">
+        <ion-item *ngFor="let u of filteredUsers">
+          <ion-avatar slot="start" *ngIf="u.data?.img"><img [src]="u.data.img" alt=""></ion-avatar>
+          <ion-checkbox [checked]="assigned(userId(u))" [disabled]="busy || uploading"
+            (ionChange)="toggleUser(userId(u), $event.detail.checked)">
+            {{ u.data?.name || userLabel(userId(u)) }}
+          </ion-checkbox>
+        </ion-item>
+      </div>
+      <h3>Fotografías (opcional)</h3>
+      <ion-button fill="outline" (click)="addPhoto('camera')" [disabled]="busy || uploading">
+        <ion-icon slot="start" name="camera-outline"></ion-icon> Cámara
+      </ion-button>
+      <ion-button fill="outline" (click)="addPhoto('gallery')" [disabled]="busy || uploading">
+        <ion-icon slot="start" name="images-outline"></ion-icon> Galería
+      </ion-button>
+      <ion-progress-bar *ngIf="uploading" type="indeterminate"></ion-progress-bar>
+      <div class="photos">
+        <ng-container *ngFor="let photo of draft.ini; let i = index">
+          <div class="photo" *ngIf="photo?.img && photo.status !== 'deleted'">
+            <img [src]="photo.img" alt="Fotografía inicial">
+            <ion-textarea [(ngModel)]="photo.note" placeholder="Observación"></ion-textarea>
+            <ion-button fill="clear" color="danger" (click)="draft.ini.splice(i, 1)"
+              [disabled]="busy || uploading">Quitar</ion-button>
+          </div>
+        </ng-container>
+      </div>
+      <ion-note color="danger" *ngIf="formError">{{ formError }}</ion-note>
+      <ion-button expand="block" (click)="save()" [disabled]="busy || uploading || !draft.name?.trim()">
+        Guardar
+      </ion-button>
+    </ion-content>
+  </ng-template>
+</ion-modal>

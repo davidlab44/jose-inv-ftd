@@ -1,0 +1,28 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Contenido actual del componente -->
+  <section class="resources">
+    <header class="resources__header">
+      <div><span class="eyebrow">RECURSOS DEL PROYECTO</span><h2>Equilibrio de prioridades</h2></div>
+      <ion-button fill="clear" size="small" (click)="reset()">Restablecer</ion-button>
+    </header>
+    <div class="total"><strong>{{ total }}%</strong><span>Recursos disponibles</span></div>
+    <div class="distribution" role="img" [attr.aria-label]="items[0].name + ': ' + items[0].value + '%, ' + items[1].name + ': ' + items[1].value + '%, ' + items[2].name + ': ' + items[2].value + '%'">
+      <div *ngFor="let item of items; trackBy: trackByIndex" [style.width.%]="item.value" [style.background]="item.color"><span *ngIf="item.value >= 12">{{ item.value }}%</span></div>
+    </div>
+    <div class="priority" *ngFor="let item of items; let i = index; trackBy: trackByIndex" [style.border-left-color]="item.color">
+      <div class="priority__heading">
+        <ion-input [value]="item.name" (ionInput)="rename(i, $event)" [attr.aria-label]="'Nombre de prioridad ' + (i + 1)" placeholder="Nombre" maxlength="40"></ion-input>
+        <strong [style.color]="item.color">{{ item.value }}%</strong>
+      </div>
+      <ion-range min="0" max="100" step="1" [value]="item.value" (ionInput)="change(i, $event)" (ionChange)="change(i, $event)" [style.--bar-background-active]="item.color" [style.--knob-background]="item.color" [attr.aria-label]="item.name || 'Prioridad ' + (i + 1)"></ion-range>
+      <div class="range-labels"><span>0%</span><span>100%</span></div>
+    </div>
+    <p class="hint">Al modificar una prioridad, las otras dos se ajustan automáticamente. El total siempre es 100%.</p>
+  </section>
+</ion-content>

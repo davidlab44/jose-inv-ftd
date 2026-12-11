@@ -10,6 +10,68 @@ type UploadResult = { progress$: Observable<number>, url$: Observable<string> };
 
 @Injectable({ providedIn: 'root' })
 export class PhotoService {
+  readonly permissionDebug = {
+    platform: 'web', camera: 'unknown', photos: 'unknown',
+    cameraReason: 'Pendiente', photosReason: 'Pendiente', error: ''
+  };
+  checkingPermissions = false;
+  private permissionJob?: Promise<void>;
+
+  checkMediaPermissions(request = false): Promise<void> {
+    if (this.permissionJob) return this.permissionJob;
+    this.checkingPermissions = true;
+    this.permissionJob = this.runPermissionJob(request);
+    return this.permissionJob;
+  }
+
+  private async runPermissionJob(request: boolean): Promise<void> {
+    try {
+      await this.inspectPermissions(request);
+    } finally {
+      this.checkingPermissions = false;
+      this.permissionJob = undefined;
+    }
+  }
+
+  private reason(state: string): string {
+    switch (state) {
+      case 'granted': return 'Permiso concedido por la plataforma.';
+      case 'limited': return 'Acceso limitado a fotos seleccionadas.';
+      case 'denied': return 'Denegado; revisar ajustes de la app o sitio.';
+      case 'prompt': case 'prompt-with-rationale': return 'Permiso pendiente de solicitud.';
+      default: return 'El navegador no confirma el estado.';
+    }
+  }
+
+  private async inspectPermissions(request: boolean): Promise<void> {
+    const d = this.permissionDebug;
+    if (request) d.error = '';
+    try {
+      d.photos = 'not-applicable';
+      d.photosReason = 'Web: acceso mediante selector de archivos, sin permiso global.';
+      d.camera = 'unknown';
+      try {
+        if (navigator.permissions) d.camera = (await navigator.permissions.query({ name: 'camera' as PermissionName })).state;
+      } catch { /* Safari puede no exponer este permiso. */ }
+      d.cameraReason = this.reason(d.camera);
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        d.camera = 'unavailable';
+        d.cameraReason = 'Cámara web no disponible: revisar HTTPS y navegador.';
+        return;
+      }
+      if (request && d.camera !== 'granted' && d.camera !== 'denied') {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        stream.getTracks().forEach(track => track.stop());
+        d.camera = 'granted';
+        d.cameraReason = 'Acceso comprobado ahora; no garantiza persistencia en iOS.';
+      }
+    } catch (error) {
+      d.error = String(error);
+      d.camera = 'unknown';
+      d.cameraReason = 'No se pudo confirmar el acceso: ' + String(error);
+    }
+  }
+
   private s3Clients: Record<Endpoint, S3Client>;
 
   constructor() {
@@ -98,7 +160,7 @@ export class PhotoService {
     try {
       const image = await this.getImageFromGallery();
       return await this.compressImage(image.dataUrl);
-    } catch (error) { console.error('Error picking image:', error); return null; }
+    } catch (error) { console.error('Error picking image:', error); this.permissionDebug.error = 'photos: ' + String(error); return null; }
   }
 
   private async getImageFromGallery(): Promise<any> {
@@ -134,15 +196,17 @@ export class PhotoService {
 
   async takePicture(): Promise<string | null> {
     try {
+      this.permissionDebug.error = '';
       const image = await Camera.getPhoto({ quality: 90, allowEditing: false,
         resultType: CameraResultType.Uri, source: CameraSource.Camera });
+      void this.checkMediaPermissions();
       return await new Promise<string>((resolve, reject) => {
         const img = new Image();
         img.onload = () => this.resizeAndCompressImage(img).then(resolve, reject);
         img.onerror = () => reject('Error loading image');
         img.src = image.webPath as string;
       });
-    } catch (error) { console.error('Error capturing the photo:', error); return null; }
+    } catch (error) { console.error('Error capturing the photo:', error); this.permissionDebug.error = 'camera: ' + String(error); return null; }
   }
 
   private async resizeAndCompressImage(img: HTMLImageElement): Promise<string> {
