@@ -20,34 +20,33 @@
 <ion-content>
   <div class="summary">
     <span class="summary-title">Contenedores: {{ fltCcoList.length }}</span>
-    <span class="summary-subtitle">Último movimiento registrado · {{ mqttConnected ? 'MQTT conectado' : 'MQTT desconectado' }}</span>
+    <span class="summary-subtitle">Seguimiento isotanques: {{ mqttConnected ? 'activo' : 'preparando' }}</span>
   </div>
   <ion-progress-bar *ngIf="loading" type="indeterminate"></ion-progress-bar>
   <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
   <div class="withdrawn-table-container">
-    <table class="withdrawn-table">
-      <thead>
-        <tr>
-          <th *ngFor="let column of columns">
-            <span>{{ column.label }}</span>
-            <span class="count">{{ getCount(column.key) }}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let item of fltCcoList; trackBy:trackById">
-          <td *ngFor="let column of columns" [class.active-cell]="item.data.lct[column.key]">
-            <button *ngIf="item.data.lct[column.key]" type="button" class="container-chip" [class.container-chip-full]="item.data.isFull"
+    <div class="withdrawn-board">
+      <section class="location-column" *ngFor="let column of columns">
+        <div class="column-heading">
+          <span>{{ column.label }}</span>
+          <span class="count">{{ getCount(column.key) }}</span>
+        </div>
+        <div class="column-items">
+          <ng-container *ngFor="let item of fltCcoList; trackBy:trackById">
+            <div class="active-cell" *ngIf="item.data.lct[column.key]"
+              [style.background-color]="item.data.color || null">
+              <button type="button" class="container-chip" [class.container-chip-full]="item.data.isFull"
               [class.diff-from-left]="item.locationDiff?.kind === 'move' && item.locationDiff.direction < 0"
               [class.diff-from-right]="item.locationDiff?.kind === 'move' && item.locationDiff.direction > 0"
               [class.diff-load]="item.locationDiff?.kind === 'load'"
               [attr.title]="item.data.loadState === 'full' ? 'Lleno' : (item.data.loadState === 'empty' ? 'Vacío' : 'Sin confirmar')" (click)="patchItem(item)">
               <span>{{ item.data.name }}</span>
             </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            </div>
+          </ng-container>
+        </div>
+      </section>
+    </div>
   </div>
   <div class="empty-state" *ngIf="!loading && !errorMessage && !fltCcoList.length">
     No se encontraron contenedores.

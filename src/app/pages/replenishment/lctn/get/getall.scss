@@ -8,17 +8,16 @@ ion-searchbar { --background:#f1f4f8; --border-radius:12px; padding:4px 10px; }
 .summary-subtitle { color:#7b8798; font-size:11px; text-align:right; }
 .withdrawn-table-container { margin:4px 10px 12px; border-radius:12px; background:#fff; overflow:auto;
   box-shadow:0 3px 16px rgba(26,45,75,.07); max-height:calc(100vh - 230px); }
-.withdrawn-table { border-collapse:separate; border-spacing:0; width:100%; min-width:780px; table-layout:fixed; }
-.withdrawn-table th { position:sticky; top:0; z-index:2; padding:13px 8px; background:#26384f; color:#fff;
+.withdrawn-board { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); min-width:780px; align-items:start; }
+.location-column { min-width:0; }
+.column-heading { position:sticky; top:0; z-index:2; padding:13px 8px; background:#26384f; color:#fff;
   text-align:center; font-size:11px; font-weight:600; letter-spacing:.2px; }
-.withdrawn-table th + th { border-left:1px solid rgba(255,255,255,.12); }
+.location-column + .location-column .column-heading { border-left:1px solid rgba(255,255,255,.12); }
+.column-items { display:flex; flex-direction:column; gap:5px; padding:5px; }
+.active-cell { display:flex; align-items:center; justify-content:center; min-height:36px; padding:4px; background:#eaf5f0; border-radius:6px; }
+.active-cell:hover { box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
 .count { display:block; margin:7px auto 0; width:max-content; min-width:25px; padding:3px 7px;
   border-radius:20px; background:rgba(255,255,255,.16); font-size:11px; }
-.withdrawn-table td { height:46px; padding:5px; text-align:center; border-bottom:1px solid #edf0f4;
-  border-right:1px solid #edf0f4; }
-.withdrawn-table tbody tr:nth-child(even) { background:#fafbfd; }
-.withdrawn-table tbody tr:hover { background:#f2f6fc; }
-.withdrawn-table td.active-cell { background:#eaf5f0; }
 .container-chip { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%;
   padding:7px 9px; border:1px solid #cddfd6; border-radius:8px; background:#fff; color:#111;
   font-size:12px; font-weight:500; cursor:pointer; overflow-wrap:anywhere; }
@@ -32,8 +31,8 @@ ion-searchbar { --background:#f1f4f8; --border-radius:12px; padding:4px 10px; }
   .summary { padding:12px 10px 8px; }
   .summary-subtitle { font-size:10px; }
   .withdrawn-table-container { margin:4px 6px 10px; border-radius:9px; }
-  .withdrawn-table { min-width:720px; }
-  .withdrawn-table th { padding:11px 5px; font-size:10px; }
+  .withdrawn-board { min-width:720px; }
+  .column-heading { padding:11px 5px; font-size:10px; }
   .container-chip { font-size:11px; padding:7px 5px; }
 }
 

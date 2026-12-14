@@ -282,7 +282,8 @@ export class PatchPage {
         }
         console.log('twin id es:',twinId);
         this.movement2.data.imgout = this.uploadedUrl;
-        this.movement2.data.dateout = this.movement.data.datein;
+        this.movement2.data.dateout=this.uiDate;
+        //this.movement2.data.dateout = this.movement.data.datein;
         this.movement2.data.deliveryout = this.movement.data.deliveryout;
         this.movement2.data.tripout = this.movement.data.tripout;
         this.movement2.data.shipout = this.movement.data.shipout;
@@ -293,7 +294,7 @@ export class PatchPage {
             this.finishPatch();
           },
           error: (err) => {
-            console.error("Twin patch error", err);
+            console.error("Twin2 patch error", err);
             this.utilService.presentToast("Error actualizando el movimiento twin2", "danger", 1500);
           }
         });
