@@ -156,68 +156,152 @@ export class PhotoService {
     }));
   }
 
-  async pickImage(): Promise<string | null> {
-    try {
-      const image = await this.getImageFromGallery();
-      return await this.compressImage(image.dataUrl);
-    } catch (error) { console.error('Error picking image:', error); this.permissionDebug.error = 'photos: ' + String(error); return null; }
-  }
-
-  private async getImageFromGallery(): Promise<any> {
-    return Camera.getPhoto({ quality: 10, width: 100, height: 100, allowEditing: false,
-      resultType: CameraResultType.DataUrl, source: CameraSource.Photos });
-  }
-
-  private async compressImage(base64Image: string): Promise<string> {
-    if (!base64Image || base64Image.length <= 100) throw new Error('No se ha seleccionado ninguna imagen válida');
-    return this.reduceImageSize(base64Image);
-  }
-
-  private async reduceImageSize(base64Image: string): Promise<string> {
-    return this.keepReducing(base64Image, 0.9);
-  }
-
-  private async keepReducing(base64Image: string, quality: number): Promise<string> {
-    return new Promise<string>((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        if (!ctx) { reject('Contexto de canvas no disponible.'); return; }
-        canvas.width = img.width * 0.9;
-        canvas.height = img.height * 0.9;
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.onerror = () => reject('Error al cargar la imagen.');
-      img.src = base64Image;
-    });
-  }
-
-  async takePicture(): Promise<string | null> {
+  async pickImage(q: number = 90): Promise<string | null> {
     try {
       this.permissionDebug.error = '';
-      const image = await Camera.getPhoto({ quality: 90, allowEditing: false,
-        resultType: CameraResultType.Uri, source: CameraSource.Camera });
-      void this.checkMediaPermissions();
+      q = Math.max(0, Math.min(100, q));
+      const image = await Camera.getPhoto({
+        quality: q,
+        allowEditing: false,
+        resultType: CameraResultType.Uri,
+        source: CameraSource.Photos
+      });
       return await new Promise<string>((resolve, reject) => {
         const img = new Image();
-        img.onload = () => this.resizeAndCompressImage(img).then(resolve, reject);
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject('Error creating canvas context');
+              return;
+            }
+            const scale =
+              q >= 90 ? 0.8 :
+              q >= 75 ? 0.7 :
+              q >= 50 ? 0.6 :
+              q >= 25 ? 0.5 : 0.4;
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', q / 100));
+          } catch (error) {
+            reject(error);
+          }
+        };
         img.onerror = () => reject('Error loading image');
         img.src = image.webPath as string;
       });
-    } catch (error) { console.error('Error capturing the photo:', error); this.permissionDebug.error = 'camera: ' + String(error); return null; }
+    } catch (error) {
+      console.error('Error picking image:', error);
+      this.permissionDebug.error = 'photos: ' + String(error);
+      return null;
+    }
   }
 
-  private async resizeAndCompressImage(img: HTMLImageElement): Promise<string> {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
-    canvas.width = img.width * 0.8;
-    canvas.height = img.height * 0.8;
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.9);
+
+  /*async pickImage(): Promise<string | null> {*/
+    /*try {*/
+      /*const image = await this.getImageFromGallery();*/
+      /*return await this.compressImage(image.dataUrl);*/
+    /*} catch (error) { console.error('Error picking image:', error); this.permissionDebug.error = 'photos: ' + String(error); return null; }*/
+  /*}*/
+
+  /*private async getImageFromGallery(): Promise<any> {*/
+    /*return Camera.getPhoto({ quality: 10, width: 100, height: 100, allowEditing: false,*/
+      /*resultType: CameraResultType.DataUrl, source: CameraSource.Photos });*/
+  /*}*/
+
+  /*private async compressImage(base64Image: string): Promise<string> {*/
+    /*if (!base64Image || base64Image.length <= 100) throw new Error('No se ha seleccionado ninguna imagen válida');*/
+    /*return this.reduceImageSize(base64Image);*/
+  /*}*/
+
+  /*private async reduceImageSize(base64Image: string): Promise<string> {*/
+    /*return this.keepReducing(base64Image, 0.9);*/
+  /*}*/
+
+  /*private async keepReducing(base64Image: string, quality: number): Promise<string> {*/
+    /*return new Promise<string>((resolve, reject) => {*/
+      /*const img = new Image();*/
+      /*img.onload = () => {*/
+        /*const canvas = document.createElement('canvas');*/
+        /*const ctx = canvas.getContext('2d');*/
+        /*if (!ctx) { reject('Contexto de canvas no disponible.'); return; }*/
+        /*canvas.width = img.width * 0.9;*/
+        /*canvas.height = img.height * 0.9;*/
+        /*ctx.drawImage(img, 0, 0, canvas.width, canvas.height);*/
+        /*resolve(canvas.toDataURL('image/jpeg', quality));*/
+      /*};*/
+      /*img.onerror = () => reject('Error al cargar la imagen.');*/
+      /*img.src = base64Image;*/
+    /*});*/
+  /*}*/
+
+  async takePicture(q: number = 90): Promise<string | null> {
+    try {
+      this.permissionDebug.error = '';
+      q = Math.max(0, Math.min(100, q));
+      const image = await Camera.getPhoto({
+        quality: q,
+        allowEditing: false,
+        resultType: CameraResultType.Uri,
+        source: CameraSource.Camera
+      });
+      void this.checkMediaPermissions();
+      return await new Promise<string>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject('Error creating canvas context');
+            return;
+          }
+          const scale =
+            q >= 90 ? 0.8 :
+            q >= 75 ? 0.7 :
+            q >= 50 ? 0.6 :
+            q >= 25 ? 0.5 : 0.4;
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', q / 100));
+        };
+        img.onerror = () => reject('Error loading image');
+        img.src = image.webPath as string;
+      });
+    } catch (error) {
+      console.error('Error capturing the photo:', error);
+      this.permissionDebug.error = 'camera: ' + String(error);
+      return null;
+    }
   }
+
+  /*async takePicture(q:number): Promise<string | null> {*/
+    /*try {*/
+      /*this.permissionDebug.error = '';*/
+      /*const image = await Camera.getPhoto({ quality: 90, allowEditing: false,*/
+        /*resultType: CameraResultType.Uri, source: CameraSource.Camera });*/
+      /*void this.checkMediaPermissions();*/
+      /*return await new Promise<string>((resolve, reject) => {*/
+        /*const img = new Image();*/
+        /*img.onload = () => this.resizeAndCompressImage(img).then(resolve, reject);*/
+        /*img.onerror = () => reject('Error loading image');*/
+        /*img.src = image.webPath as string;*/
+      /*});*/
+    /*} catch (error) { console.error('Error capturing the photo:', error); this.permissionDebug.error = 'camera: ' + String(error); return null; }*/
+  /*}*/
+
+  /*private async resizeAndCompressImage(img: HTMLImageElement): Promise<string> {*/
+    /*const canvas = document.createElement('canvas');*/
+    /*const ctx = canvas.getContext('2d');*/
+    /*if (!ctx) return '';*/
+    /*canvas.width = img.width * 0.8;*/
+    /*canvas.height = img.height * 0.8;*/
+    /*ctx.drawImage(img, 0, 0, canvas.width, canvas.height);*/
+    /*return canvas.toDataURL('image/jpeg', 0.9);*/
+  /*}*/
 }
 
 

@@ -30,10 +30,10 @@
     <ion-button fill="outline" color="medium" (click)="clearSelection()" [disabled]="!selectedCount || savingShipout">Limpiar selección</ion-button>
     <ion-button fill="clear" size="small" (click)="selectVisible(true)" [disabled]="!visiblePendingCount || savingShipout">Seleccionar visibles</ion-button>
     <ion-button fill="clear" size="small" (click)="selectVisible(false)" [disabled]="!visibleSelectedCount">Deseleccionar visibles</ion-button>
-    <span class="selection-info">{{ visiblePendingCount }} pendientes visibles ({{ filteredList.length - visiblePendingCount }} acompañantes)</span>
+    <span class="selection-info">{{ visiblePendingCount }} pendientes de zarpe visibles ({{ filteredList.length - visiblePendingCount }} acompañantes)</span>
   </div>
   <ion-progress-bar *ngIf="loadingMovements" type="indeterminate"></ion-progress-bar>
-  <div *ngIf="!loadingMovements && !filteredList.length" class="empty-state">No hay movimientos pendientes de asignación.</div>
+  <div *ngIf="!loadingMovements && !filteredList.length" class="empty-state">No hay movimientos pendientes de zarpe.</div>
   <div class="withdrawn-table-container">
     <table class="withdrawn-table">
       <thead>
@@ -62,7 +62,7 @@
             [style.background-color]="p.data.color || '#d5d5d5'">
             <td class="select-col">
               <ion-checkbox *ngIf="!p.isGhost" [disabled]="savingShipout" [checked]="isSelected(p.id)" (ionChange)="onSelectRow(p.id, $event.detail.checked)"></ion-checkbox>
-              <span *ngIf="p.isGhost" class="ghost-label" title="Ya tiene motonave asignada; sólo informativo">Ghost</span>
+              <span *ngIf="p.isGhost" class="ghost-label" title="Ya tiene zarpe confirmado; sólo informativo">Ghost</span>
             </td>
             <td>{{ p.id }}</td>
             <td>{{ p.data.datein | date:'dd/MM/yyyy' }}</td>
@@ -127,26 +127,26 @@
     <ng-template>
       <ion-header>
         <ion-toolbar>
-          <ion-title>Asignar barco</ion-title>
+          <ion-title>Confirmar zarpe</ion-title>
           <ion-buttons slot="end">
             <ion-button (click)="closeShipModal()" [disabled]="savingShipout">Cerrar</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
       <ion-content class="ion-padding">
-        <p>Se actualizará <strong>data.shipout</strong> en {{ selectedCount }} registro(s) seleccionados.</p>
+        <p>Se asignará el barco y se registrará la fecha y hora actual del servidor como zarpe en {{ selectedCount }} registro(s) seleccionados.</p>
         <ion-item>
           <ion-label position="stacked">Barco de salida</ion-label>
           <ion-select interface="alert" placeholder="Selecciona un barco" [(ngModel)]="selectedShipId">
             <ng-container *ngFor="let ship of shipList">
-              <ion-select-option *ngIf="+ship.id !== 3" [value]="+ship.id">{{ ship.data?.name || ship.id }}</ion-select-option>
+              <ion-select-option [value]="+ship.id">{{ ship.data?.name || ship.id }}</ion-select-option>
             </ng-container>
           </ion-select>
         </ion-item>
         <p *ngIf="!shipList.length">No hay barcos cargados. Comprueba ShipService.getAll().</p>
-        <ion-button expand="block" (click)="saveShipout()" [disabled]="savingShipout || !selectedShipId || +selectedShipId === 3 || !selectedCount">
+        <ion-button expand="block" (click)="saveShipout()" [disabled]="savingShipout || !selectedShipId || !selectedCount">
           <ion-spinner *ngIf="savingShipout" slot="start"></ion-spinner>
-          Guardar ({{ selectedCount }})
+          Confirmar zarpe ({{ selectedCount }})
         </ion-button>
       </ion-content>
     </ng-template>

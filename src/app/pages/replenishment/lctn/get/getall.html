@@ -40,7 +40,7 @@
               [class.diff-from-right]="item.locationDiff?.kind === 'move' && item.locationDiff.direction > 0"
               [class.diff-load]="item.locationDiff?.kind === 'load'"
               [attr.title]="item.data.loadState === 'full' ? 'Lleno' : (item.data.loadState === 'empty' ? 'Vacío' : 'Sin confirmar')" (click)="patchItem(item)">
-                <span>{{ item.data.name }} d:{{item.data.dateout}}</span>
+                <span>{{ item.data.name }}</span>
             </button>
             </div>
           </ng-container>

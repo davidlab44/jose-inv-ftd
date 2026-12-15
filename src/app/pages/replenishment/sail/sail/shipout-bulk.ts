@@ -61,8 +61,8 @@ export class ShipoutBulkPage implements OnInit {
   }
   async saveShipout(): Promise<void> {
     const shipId = Number(this.selectedShipId);
-    if (!Number.isInteger(shipId) || shipId <= 0 || shipId === 3 || !this.shipList.some(s => Number(s.id) === shipId)) {
-      await this.showShipoutToast('Selecciona un barco válido (distinto de 3).', 'warning');
+    if (!Number.isInteger(shipId) || shipId <= 0 || !this.shipList.some(s => Number(s.id) === shipId)) {
+      await this.showShipoutToast('Selecciona un barco válido.', 'warning');
       return;
     }
     const pendingIds = new Set(this.withdrawnList.map(row => Number(row.id)));
@@ -76,13 +76,13 @@ export class ShipoutBulkPage implements OnInit {
         for (const id of changed) this.selectedIds.delete(id);
         this.shipModalOpen = false;
         this.selectedShipId = null;
-        await this.showShipoutToast(`${changed.length} registro(s) actualizados.`, 'success');
+        await this.showShipoutToast(`${changed.length} registro(s) con zarpe confirmado.`, 'success');
         this.getAll();
       },
 
       error: async (err: any) => {
         this.savingShipout = false;
-        console.error('Error actualizando shipout en bloque:', err);
+        console.error('Error confirmando zarpe en bloque:', err);
         await this.showShipoutToast('No se pudo guardar. La selección se conserva para reintentar.', 'danger');
       }
     });
@@ -196,14 +196,14 @@ export class ShipoutBulkPage implements OnInit {
     const version = ++this.processingVersion;
     this.loadingMovements = true;
     // Cargar todos los movimientos sin restricción por fecha.
-    // El filtrado por shipout y la incorporación de gemelos se hacen a continuación.
+    // El filtrado por datezarpe y la incorporación de gemelos se hacen a continuación.
     this.withdrawnService.getAll().subscribe({
       next: (response: any[]) => {
         if (version !== this.processingVersion) return;
         this.loadingMovements = false;
         const allRows = Array.isArray(response) ? response : [];
-        // Pendiente: shipout NO es un entero positivo. Un entero positivo es un registro ghost.
-        this.withdrawnList = allRows.filter(item => !this.hasAssignedShipout(item));
+        // Pendiente: no tiene fecha de zarpe válida.
+        this.withdrawnList = allRows.filter(item => !this.hasValidDatezarpe(item));
         const validIds = new Set(this.withdrawnList.map(item => Number(item.id)));
         for (const id of [...this.selectedIds]) if (!validIds.has(id)) this.selectedIds.delete(id);
         for (const item of this.withdrawnList) {
@@ -298,20 +298,18 @@ export class ShipoutBulkPage implements OnInit {
   }
 
 
-  // Sólo enteros positivos (numéricos o cadenas enteras) representan una asignación.
-  private hasAssignedShipout(row: any): boolean {
-    const raw = row?.data?.shipout;
-    if (raw === null || raw === undefined || typeof raw === 'boolean') return false;
-    if (typeof raw === 'string' && !/^\d+$/.test(raw.trim())) return false;
-    const value = Number(raw);
-    return Number.isSafeInteger(value) && value > 0;
+  // Una fecha de zarpe válida identifica un movimiento confirmado.
+  private hasValidDatezarpe(row: any): boolean {
+    const raw = row?.data?.datezarpe;
+    if (typeof raw !== 'string' || !raw.trim()) return false;
+    return Number.isFinite(Date.parse(raw));
   }
 
-  // Cada pendiente aparece una sola vez; su pareja asignada aparece sólo como ghost.
+  // Cada pendiente aparece una sola vez; su pareja con zarpe confirmado es ghost.
   // Los grupos se ordenan por el ID mayor de sus integrantes, descendente.
   private buildMovementList(allRows: any[]): any[] {
     const byId = new Map<number, any>(allRows.map(row => [Number(row.id), row]));
-    const pending = allRows.filter(row => !this.hasAssignedShipout(row));
+    const pending = allRows.filter(row => !this.hasValidDatezarpe(row));
     const visited = new Set<number>();
     const groups: any[][] = [];
     for (const row of [...pending].sort((a, b) => Number(b.id) - Number(a.id))) {
@@ -332,7 +330,7 @@ export class ShipoutBulkPage implements OnInit {
     const result: any[] = [];
     for (const group of groups) {
       group.forEach((row, index) => {
-        row.isGhost = this.hasAssignedShipout(row);
+        row.isGhost = this.hasValidDatezarpe(row);
         row.showSeparator = index === group.length - 1;
         result.push(row);
       });
@@ -549,16 +547,11 @@ export class ShipoutBulkPage implements OnInit {
   }
 
   getLevel(item: any): string {
-    const updatedAt = new Date(item.updated_at);
-    const now = new Date();
-    const diffDays = (now.getTime() - updatedAt.getTime()) / (1000 * 60 * 60 * 24);
-    const olderThan8Days = diffDays > 8;
-    //console.log('updated_at', item.updated_at);
-    //console.log('diffDays', diffDays);
-
     const data = item.data;
-    if (data?.shipout > 0 && data?.shipout != 3 && olderThan8Days) return 'sai';
-    if (data?.shipout > 0 && data?.shipout != 3) return '->sai';
+    if (this.hasValidDatezarpe(item)) {
+      const elapsed = Date.now() - Date.parse(data.datezarpe);
+      return elapsed >= 2 * 24 * 60 * 60 * 1000 ? 'sai' : '->sai';
+    }
     if (data?.deliveryout?.length > 2) return 'puerto';
     if (data?.wtare > 1000 && data?.wnet > 1000) return '->puerto';
     if (data?.kg > 10) return 'ctg';

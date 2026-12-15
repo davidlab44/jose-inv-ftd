@@ -76,15 +76,15 @@
         <tr>
           <th></th>
           <th>ID</th>
-          <th>Fecha Ing</th>
+          <th>F. vacio</th>
           <th>Rem v.</th>
-          <th>In</th>
-          <th>Trip In</th>
-          <th>Ship In</th>
+          <th></th>
+          <th>Viaje</th>
+          <th>Barco</th>
           <th>Fecha</th>
           <th>Isotanq</th>
           <th>Ticket</th>
-          <th>Plx</th>
+          <th></th>
           <th>Kg</th>
           <!--<th>Precio</th>-->
           <th>opc</th>
@@ -92,19 +92,18 @@
           <th>PSI</th>
           <th>Rt</th>
           <th>Sellos</th>
-          <th>Date Out</th>
-          <th>Rem M LL</th>
-          <th>Out</th>
-          <th>Trip Out</th>
-          <th>Ship Out</th>
-          <th>Diff</th>
-          <th>Wgross</th>
-          <th>Wtare</th>
-          <th>Wnet</th>
-          <th>WTicket</th>
-          <th>W</th>
+          <th>F. Lleno</th>
+          <th>Rem LL</th>
           <th></th>
-
+          <th>Viaje</th>
+          <th>Barco</th>
+          <th>Diff</th>
+          <th>Brto</th>
+          <th>Tara</th>
+          <th>Neto</th>
+          <!--<th>icket</th>-->
+          <th></th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -119,10 +118,10 @@
                 (click)="onColorPickerOpen(p, p.data.color)"
                 (change)="onColorChange(p, $event.target.value)">
             </td>
-            <td>{{ p.id }}</td>
-            <td>{{ p.data.datein | date:'dd/MM/yyyy' }}</td>
-            <td>{{ displayCell(p.data.deliveryin) }}</td>
-            <td class="icon-cell">
+            <td class="terra">{{ p.id }}</td>
+            <td class="terra">{{ p.data.datein | date:'dd/MM/yyyy' }}</td>
+            <td class="terra">{{ displayCell(p.data.deliveryin) }}</td>
+            <td class="icon-cell terra">
               <ion-button
                 *ngIf="p.data.imgin"
                 fill="clear"
@@ -131,8 +130,8 @@
                 <ion-icon name="open-outline"></ion-icon>
               </ion-button>
             </td>
-            <td>{{ displayCell(p.data.tripin) }}</td>
-            <td>{{ displayCell(p.data.shipinName | slice:0:7) }}</td>
+            <td class="terra">{{ displayCell(p.data.tripin) }}</td>
+            <td class="terra">{{ displayCell(p.data.shipinName | slice:0:7) }}</td>
             <td>{{ p.data.date | date:'dd/MM/yyyy' }}</td>
             <td
               [style.background]="ccoMap[+p.data.name]?.color || '#eee'"
@@ -162,9 +161,9 @@
             <td>{{ displayCell(p.data.psi) }}</td>
             <td>{{ displayCell(p.data.rotogage) }}</td>
             <td>{{ displayCell(p.data.seal?.join(', ')) }}</td>
-            <td>{{ p.data.dateout | date:'dd/MM/yyyy' }}</td>
-            <td>{{ displayCell(p.data.deliveryout) }}</td>
-            <td class="icon-cell">
+            <td class="terra">{{ p.data.dateout | date:'dd/MM/yyyy' }}</td>
+            <td class="terra">{{ displayCell(p.data.deliveryout) }}</td>
+            <td class="icon-cell terra">
               <ion-button
                 *ngIf="p.data.imgout"
                 fill="clear"
@@ -173,14 +172,14 @@
                 <ion-icon name="open-outline"></ion-icon>
               </ion-button>
             </td>
-            <td>{{ displayCell(p.data.tripout) }}</td>
-            <td>{{ displayCell(p.data.shipoutName) }}</td>
+            <td class="terra">{{ displayCell(p.data.tripout) }}</td>
+            <td class="terra">{{ displayCell(p.data.shipoutName) }}</td>
             <td>{{ displayCell(p.data.diff) }}</td>
             <td>{{ displayCell(p.data.wgross) }}</td>
             <td>{{ displayCell(p.data.wtare) }}</td>
             <td>{{ displayCell(p.data.wnet) }}</td>
             <!-- WTicket -->
-            <td>{{ displayCell(p.data.wticket) }}</td>
+            <!--<td>{{ displayCell(p.data.wticket) }}</td>-->
             <td class="icon-cell">
               <ion-button *ngIf="p.data.imgscale" fill="clear" size="small" (click)="openLink(p.data.imgscale)">
                 <ion-icon name="open-outline"></ion-icon>

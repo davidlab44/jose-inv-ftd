@@ -1,12 +1,11 @@
 import { Component, ViewChild, ElementRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { AlertController, IonList, LoadingController, ModalController, ToastController, Config } from '@ionic/angular';
+import { AlertController,IonList,LoadingController,ModalController,ToastController,Config} from '@ionic/angular';
 import { ConferenceData } from '../../../../providers/conference-data';
 import { UserData } from '../../../../providers/user-data';
 import { OpportunityService } from '../../../../services/opportunity.service';
 import { PosOrderService } from '../../../../services/pos-order.service';
 import { TableService } from '../../../../services/table.service';
-import { environment } from '../../../../../environments/environment';
 import { ActivatedRoute } from '@angular/router'
 import { Session } from '../../../../interfaces/session';
 import { SessionService } from '../../../../services/session.service';
@@ -15,7 +14,6 @@ import { ProductService } from '../../../../services/product.service';
 import { BarcodeService } from '../../../../services/barcode.service';
 import { CategoryService } from '../../../../services/category.service';
 import { UmService } from '../../../../services/um.service';
-import { Product } from '../../../../interfaces/product';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
@@ -26,7 +24,6 @@ import { UserService } from '../../../../services/user.service';
 import { ReplenishmentService } from '../../../../services/replenishment/replenishment.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PhotoService } from '../../../../services/asset/photo.service';
-
 
 @Component({
   selector: 'page-patch',
@@ -90,16 +87,14 @@ export class AssetSupplyPatchPage {
     this.assetSupplyProduct = this.buildDefaultAssetSpupplyProduct(item);
   }
 
-
-
- ngOnInit() {               
+  ngOnInit() {               
     this.loadCategories();   
     this.loadUms();          
     this.form = this.fb.group({
       id: [this.assetSupplyProduct?.id ?? null],
       categ: [this.assetSupplyProduct?.data?.categ?.[0] ?? null],
       name: [this.assetSupplyProduct?.data?.name ?? ''],
-      bop: [this.assetSupplyProduct?.data?.bop ?? ''],  // ← aquí controlado
+      bop: [this.assetSupplyProduct?.data?.bop ?? ''],  
       barcode: [this.assetSupplyProduct?.data?.barcode ?? ''],
       qty: [this.assetSupplyProduct?.data?.qty ?? 0],
       um: [this.assetSupplyProduct?.data?.um ?? null],
@@ -117,7 +112,7 @@ export class AssetSupplyPatchPage {
       id: [this.assetSupplyProduct?.id ?? null],
       categ: [this.assetSupplyProduct?.data?.categ?.[0] ?? null],
       name: [this.assetSupplyProduct?.data?.name ?? ''],
-      bop: [this.assetSupplyProduct?.data?.bop ?? ''],  // ← aquí controlado
+      bop: [this.assetSupplyProduct?.data?.bop ?? ''],
       barcode: [this.assetSupplyProduct?.data?.barcode ?? ''],
       qty: [this.assetSupplyProduct?.data?.qty ?? 0],
       um: [this.assetSupplyProduct?.data?.um ?? null],
@@ -148,7 +143,6 @@ export class AssetSupplyPatchPage {
         justData.img=this.assetSupplyProduct.data.img;
       }
     }
-
     this.productService.patch(id, justData).subscribe({
       next: (r) => {
         console.log("PATCH OK:", r);
@@ -174,14 +168,10 @@ export class AssetSupplyPatchPage {
       reorder: 0,
       minimum: 0,
     });
-
     this.uploadProgress = 0; 
     this.uploadedUrl= null;
     this.uploading = false;
-
   }
-
-
 
   slideOpts = {
     initialSlide: 0,
@@ -189,9 +179,7 @@ export class AssetSupplyPatchPage {
     speed: 300
   };
 
-  updateSchedule(){
-     
-  }
+  updateSchedule(){}
 
   prodrexList:any[]=[];
   ionViewDidEnter() {
@@ -258,7 +246,6 @@ export class AssetSupplyPatchPage {
     };
   }
 
-
    categories: any[] = [];    
    loadCategories() { 
       this.categoryService.getAllCategories().subscribe({ 
@@ -288,35 +275,21 @@ export class AssetSupplyPatchPage {
       }); 
     }     
 
-
-
-
-
-
-
   uploadProgress = 0;
   uploadedUrl: string | null = null;
   uploading = false;
-
-
-
-
 
   async takePhotoAndUpload() {
     this.uploading = true;
     this.uploadProgress = 0;
     this.uploadedUrl = null;
-
     const base64Image = await this.photoService.takePicture();
-
     if (!base64Image) {
       this.uploading = false;
       console.error('No se pudo obtener la imagen');
       return;
     }
-
     const { progress$, url$ } = this.photoService.uploadBase64Image(base64Image,'inv');
-
     progress$.subscribe({
       next: (p) => this.uploadProgress = p,
       error: (err) => {
@@ -324,7 +297,6 @@ export class AssetSupplyPatchPage {
         this.uploading = false;
       }
     });
-
     url$.subscribe({
       next: (url) => {
         this.uploadedUrl = url;
@@ -333,50 +305,22 @@ export class AssetSupplyPatchPage {
     });
   }
 
-
-
-
-
   async pickImageAndUpload() {
     this.uploading = true;
     this.uploadProgress = 0;
     this.uploadedUrl = null;
-
     const base64Image = await this.photoService.pickImage();
-
     if (!base64Image) {
       this.uploading = false;
       return;
     }
-
     const { progress$, url$ } = this.photoService.uploadBase64Image(base64Image,'inv');
-
     progress$.subscribe(p => this.uploadProgress = p);
     url$.subscribe(url => {
       this.uploadedUrl = url;
       this.uploading = false;
     });
   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

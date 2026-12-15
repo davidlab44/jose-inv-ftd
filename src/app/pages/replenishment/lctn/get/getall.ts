@@ -1,4 +1,3 @@
-
 import { Component, OnDestroy } from '@angular/core';
 import { MenuController,AlertController,Config,LoadingController,ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
