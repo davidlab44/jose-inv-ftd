@@ -8,7 +8,7 @@
     </ion-buttons>
     <ion-searchbar
       placeholder="Buscar"
-      (ionInput)="onSearch($event.target.value)">
+      (ionInput)="onSearchInput($event)">
     </ion-searchbar>
     <ion-buttons slot="end">
       <ion-button (click)="openBulkPriceModal()" [disabled]="!selectedPriceIds.length" title="Asignar precio">
@@ -116,7 +116,7 @@
                 type="color"
                 [(ngModel)]="p.data.color"
                 (click)="onColorPickerOpen(p, p.data.color)"
-                (change)="onColorChange(p, $event.target.value)">
+                (change)="onColorChange(p, $any($event.target).value)">
             </td>
             <td class="terra">{{ p.id }}</td>
             <td class="terra">{{ p.data.datein | date:'dd/MM/yyyy' }}</td>

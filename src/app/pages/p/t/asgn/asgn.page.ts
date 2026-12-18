@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { UserService } from '../../../../services/user.service';
@@ -7,6 +7,8 @@ import { CcoService } from '../../../../services/cc/cco.service';
 import { StgService } from '../../../../services/p/stg.service';
 import { TService } from '../../../../services/p/t.service';
 import { PhotoService } from '../../../../services/asset/photo.service';
+import { MntTService } from '../../../../services/p/mnt-t.service';
+import { Subscription } from 'rxjs';
 import { filter, take, timeout } from 'rxjs/operators';
 
 @Component({
@@ -16,7 +18,14 @@ import { filter, take, timeout } from 'rxjs/operators';
   standalone: false
 })
 
-export class AsgnPage {
+export class AsgnPage implements OnDestroy {
+
+  private mqttSub: Subscription | null = null;
+  mqttConnected = false;
+  private mqttReady = false;
+  private catalogsReady = false;
+  private mqttError = '';
+  private catalogsError = '';
 
   item: any;
   tList: any[] = [];
@@ -142,7 +151,8 @@ export class AsgnPage {
     private userService: UserService,
     private ccService: CcService,
     private ccoService: CcoService,
-    private stgService: StgService
+    private stgService: StgService,
+    private mntTService: MntTService
   ) {
 
   }
@@ -150,8 +160,37 @@ export class AsgnPage {
   ionViewWillEnter() {
     this.restoreTankDraft();
     this.page = 0;
+    this.bindMqtt();
     void this.load();
     void this.loadUsers();
+  }
+
+  ionViewWillLeave() { this.releaseMqtt(); }
+  ngOnDestroy() { this.releaseMqtt(); }
+
+  private bindMqtt(): void {
+    if (this.mqttSub) return;
+    this.mqttSub = this.mntTService.snapshot$.subscribe(snapshot => {
+      this.mqttConnected = snapshot.connected;
+      this.mqttError = snapshot.error;
+      this.mqttReady = snapshot.tasks !== null;
+      if (snapshot.tasks !== null) {
+        this.allTasks = snapshot.tasks.slice().sort((a: any, b: any) => Number(b.i) - Number(a.i));
+        this.applyPage();
+      }
+      this.updateLoadState();
+    });
+    this.mntTService.connect();
+  }
+
+  private releaseMqtt(): void {
+    if (this.mqttSub) { this.mqttSub.unsubscribe(); this.mqttSub = null; }
+    this.mntTService.disconnect();
+  }
+
+  private updateLoadState(): void {
+    this.error = [this.catalogsError, this.mqttError].filter(Boolean).join(' ');
+    this.busy = (!this.catalogsReady || !this.mqttReady) && !this.error;
   }
 
   private allTasks: any[] = [];
@@ -176,23 +215,27 @@ export class AsgnPage {
 
   async load() {
     const seq = ++this.request;
-    this.busy = true;
-    this.error = '';
+    this.catalogsReady = false;
+    this.catalogsError = '';
+    this.updateLoadState();
+    this.mntTService.refresh();
     try {
-      const [tasks, cc, cco, stg] = await Promise.all([
-        this.tService.getAll().toPromise(), this.ccService.getAll().toPromise(),
-        this.ccoService.getAll().toPromise(), this.stgService.getAll().toPromise()
+      // mnt_t llega por MQTT. Estos catálogos conservan su consulta REST tradicional.
+      const [cc, cco, stg] = await Promise.all([
+        this.ccService.getAll().toPromise(),
+        this.ccoService.getAll().toPromise(),
+        this.stgService.getAll().toPromise()
       ]);
       if (seq !== this.request) return;
       this.ccMap = this.index(cc || []);
       this.ccoMap = this.index(cco || []);
       this.stgMap = this.index(stg || []);
-      this.allTasks = (tasks || []).slice().sort((a: any, b: any) => Number(b.i) - Number(a.i));
+      this.catalogsReady = true;
       this.applyPage();
     } catch (e) {
-      if (seq === this.request) this.error = this.message(e);
+      if (seq === this.request) this.catalogsError = this.message(e);
     } finally {
-      if (seq === this.request) this.busy = false;
+      if (seq === this.request) this.updateLoadState();
     }
   }
 
@@ -335,9 +378,9 @@ export class AsgnPage {
     this.formError = '';
     try {
       const usr = this.actorId();
-      // Read the complete backend list, not just the current page or search results.
-      const rows = await this.tService.getAll().toPromise();
-      if (!Array.isArray(rows)) throw new Error('No se pudo verificar la asignación de usuarios.');
+      // MQTT mantiene el snapshot completo de mnt_t; no releer mnt_t por HTTP.
+      const rows = this.mntTService.getTasks();
+      if (!Array.isArray(rows)) throw new Error('Aún no se ha recibido el listado mnt_t por MQTT.');
       const current = this.editing ? rows.find((p: any) => Number(p.i) === Number(this.editing.i)) : null;
       if (this.editing && !current) throw new Error('La tarea ya no existe.');
       const ids = this.assignmentIds(data);

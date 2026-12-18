@@ -6,7 +6,7 @@ import { UserData } from '../../../../providers/user-data';
 import { Ship,ShipMap } from '../../../../interfaces/ship';
 import { UtilService } from '../../../../services/util.service';
 import { BarcodeService } from '../../../../services/barcode.service';
-import { Subject } from 'rxjs';
+import { Subject, ReplaySubject, Subscription, forkJoin } from 'rxjs';
 import { WithdrawnService } from '../../../../services/replenishment/withdrawn.service';
 import { Cco,CcoMap } from '../../../../interfaces/cco';
 import { CcoService } from '../../../../services/cc/cco.service';
@@ -26,6 +26,15 @@ export class GetallPage implements OnInit {
   fullWithdrawnList:any[]=[];
   filteredList:any[]=[];
   private processingVersion = 0;
+  // El histórico tiene su propio arreglo; los tres arreglos originales se conservan.
+  private historicalWithdrawnList: any[] = [];
+  private historyLoaded = false;
+  private viewActive = false;
+  private shipsReady$ = new ReplaySubject<void>(1);
+  private ccoReady$ = new ReplaySubject<void>(1);
+  private baseJoinSubscription: Subscription | null = null;
+  private intervalSubscription: Subscription | null = null;
+  private historySubscription: Subscription | null = null;
   ccoMap:CcoMap={};
   ccoList:any[]=[];
   shipList:Ship[]=[];
@@ -55,8 +64,8 @@ export class GetallPage implements OnInit {
   totalKgImportadoPrecio=0;
   totalGlpOpc=0;
   totalGlpImportado=0;
-  ios:boolean;
-  showSearchbar:boolean;
+  ios = false;
+  showSearchbar = false;
   searchSubject=new Subject<string>();
   searchTerm:string='';
   sortColumn:string='';
@@ -68,7 +77,7 @@ export class GetallPage implements OnInit {
   priceType: 1 | 2 = 1;
   priceInteger = '0';
   priceCents = '0';
-  private priceEditId: number | null = null;
+  priceEditId: number | null = null;
 
   hasPrice(item: any): boolean {
     const d = item?.data || {};
@@ -135,6 +144,9 @@ export class GetallPage implements OnInit {
         for (const item of this.fullWithdrawnList) {
           if (idSet.has(Number(item.id))) item.data = { ...item.data, type, prci, prcf };
         }
+        for (const item of this.historicalWithdrawnList) {
+          if (idSet.has(Number(item.id))) item.data = { ...item.data, type, prci, prcf };
+        }
         ids.forEach(id => delete this.priceSelections[id]);
         this.updatePriceKgTotals();
         this.priceSaving = false;
@@ -170,6 +182,10 @@ export class GetallPage implements OnInit {
 
   ionViewWillLeave() {
       this.menu.enable(true);
+      this.viewActive = false;
+      ++this.processingVersion;
+      clearTimeout(this.rangeTimeout);
+      this.cancelPendingLoads();
   }
 
   ngOnInit() {
@@ -179,6 +195,10 @@ export class GetallPage implements OnInit {
   }
   ionViewWillEnter() {
     this.menu.enable(false);
+    this.viewActive = true;
+    // Una descarga histórica nueva por entrada; no por cada cambio de rango.
+    this.historyLoaded = false;
+    this.historicalWithdrawnList = [];
     this.getAll();
   }
   // Componer el nombre visible usando data.name (ID de CCO).
@@ -198,7 +218,14 @@ export class GetallPage implements OnInit {
         this.ccoMap = map as CcoMap;
         this.refreshFilteredList();
       },
-      error: err => console.error('Error loading CCO', err)
+      complete: () => {
+        this.ccoReady$.next();
+        this.ccoReady$.complete();
+      },
+      error: err => {
+        console.error('Error loading CCO', err);
+        this.ccoReady$.error(err);
+      }
     });
   }
   loadShips() {
@@ -209,17 +236,38 @@ export class GetallPage implements OnInit {
         this.shipMap=this.buildShipMap(ships);
         this.updateShipNames();
       },
-      error:(err)=>console.error(err)
+      complete: () => {
+        this.shipsReady$.next();
+        this.shipsReady$.complete();
+      },
+      error: (err) => {
+        console.error(err);
+        this.shipsReady$.error(err);
+      }
     });
   }
 
   // Publicar los registros inmediatamente; enriquecerlos por lotes sin bloquear la UI.
   getAll() {
     const version = ++this.processingVersion;
+    this.cancelPendingLoads();
+
+    // forkJoin espera la finalización de las consultas y del enriquecimiento.
+    // ReplaySubject permite conservar las llamadas originales de ngOnInit,
+    // aun cuando sus respuestas lleguen antes de ionViewWillEnter.
+    const intervalReady$ = new ReplaySubject<void>(1);
+    const intervalEnriched$ = new ReplaySubject<void>(1);
+    this.baseJoinSubscription = forkJoin([
+      this.shipsReady$, this.ccoReady$, intervalReady$, intervalEnriched$
+    ]).subscribe({
+      next: () => this.scheduleHistory(version),
+      error: err => console.error('No se pudo completar la carga base', err)
+    });
+
     // Consultar exclusivamente el intervalo seleccionado sobre created_at.
     const since = this.dayOfYearToISO(this.startDay);
     const until = this.dayOfYearToISO(this.endDay, true);
-    this.withdrawnService.getIntervalByCreatedAt(since, until).subscribe({
+    this.intervalSubscription = this.withdrawnService.getIntervalByCreatedAt(since, until).subscribe({
       next: (response: any[]) => {
         if (version !== this.processingVersion) return;
         this.withdrawnList = Array.isArray(response) ? response : [];
@@ -232,13 +280,20 @@ export class GetallPage implements OnInit {
         this.fullWithdrawnList = this.buildMovementList(this.withdrawnList);
         this.refreshFilteredList();
         // Permite pintar primero IDs y valores originales.
-        setTimeout(() => this.enrichInBatches(version, 0), 0);
+        setTimeout(() => this.enrichInBatches(version, 0, intervalEnriched$), 0);
       },
-      error: err => console.error('Error loading withdrawn records', err)
+      complete: () => {
+        intervalReady$.next();
+        intervalReady$.complete();
+      },
+      error: err => {
+        console.error('Error loading withdrawn records', err);
+        intervalReady$.error(err);
+      }
     });
   }
 
-  private enrichInBatches(version: number, offset: number): void {
+  private enrichInBatches(version: number, offset: number, done$: ReplaySubject<void>): void {
     if (version !== this.processingVersion) return;
     const batchSize = 100;
     const end = Math.min(offset + batchSize, this.withdrawnList.length);
@@ -251,11 +306,78 @@ export class GetallPage implements OnInit {
       data.shipinName = this.shipMap[data.shipin]?.name ?? '';
     }
     if (end < this.withdrawnList.length) {
-      setTimeout(() => this.enrichInBatches(version, end), 0);
+      setTimeout(() => this.enrichInBatches(version, end, done$), 0);
     } else {
       this.prepareWithdrawnList(this.withdrawnList);
       this.refreshFilteredList();
+      done$.next();
+      done$.complete();
     }
+  }
+
+  private cancelPendingLoads(): void {
+    this.baseJoinSubscription?.unsubscribe();
+    this.intervalSubscription?.unsubscribe();
+    this.historySubscription?.unsubscribe();
+  }
+
+  private scheduleHistory(version: number): void {
+    // Dejar que el navegador pinte la carga base antes de iniciar el histórico.
+    const run = () => {
+      if (!this.viewActive || version !== this.processingVersion) return;
+      if (this.historyLoaded) {
+        // Actualizar el histórico con los registros frescos del nuevo intervalo.
+        this.finishHistory(this.historicalWithdrawnList);
+        return;
+      }
+      // La consulta completa se crea y suscribe ÚNICAMENTE después de forkJoin.
+      this.historySubscription = this.withdrawnService.get().subscribe({
+        next: (response: any[]) => {
+          if (!this.viewActive || version !== this.processingVersion) return;
+          const rows = Array.isArray(response) ? response : [];
+          const prepared: any[] = [];
+          setTimeout(() => this.enrichHistoryInBatches(version, rows, prepared, 0), 0);
+        },
+        error: err => console.error('Error loading withdrawn history', err)
+      });
+    };
+    const browser = window as any;
+    if (typeof browser.requestIdleCallback === 'function') {
+      browser.requestIdleCallback(run, { timeout: 2000 });
+    } else {
+      setTimeout(run, 0);
+    }
+  }
+
+  private enrichHistoryInBatches(version: number, rows: any[], prepared: any[], offset: number): void {
+    if (!this.viewActive || version !== this.processingVersion) return;
+    const end = Math.min(offset + 100, rows.length);
+    for (let i = offset; i < end; i++) {
+      const item = { ...rows[i], data: { ...rows[i].data } };
+      item.level = this.getLevel(item);
+      prepared.push(item);
+    }
+    if (end < rows.length) {
+      setTimeout(() => this.enrichHistoryInBatches(version, rows, prepared, end), 0);
+    } else {
+      this.finishHistory(prepared);
+    }
+  }
+
+  private finishHistory(rows: any[]): void {
+    const byId = new Map<number, any>();
+    rows.forEach(item => byId.set(Number(item.id), item));
+    // El intervalo tiene prioridad sobre el histórico en los IDs repetidos.
+    // Copiar las filas evita modificar sus separadores o diff en la vista original.
+    for (const item of this.withdrawnList) {
+      byId.set(Number(item.id), { ...item, data: { ...item.data } });
+    }
+    const history = Array.from(byId.values());
+    this.prepareWithdrawnList(history, false);
+    this.historicalWithdrawnList = this.buildMovementList(history);
+    if (this.sortColumn) this.sortMovementList(this.historicalWithdrawnList, this.sortColumn);
+    this.historyLoaded = true;
+    if (this.searchTerm.trim()) this.refreshFilteredList();
   }
 
   private updateShipNames(): void {
@@ -281,7 +403,7 @@ export class GetallPage implements OnInit {
     this.totalKgImportadoPrecio = importado;
   }
 
-  private prepareWithdrawnList(withdrawnList: any[]): void {
+  private prepareWithdrawnList(withdrawnList: any[], updateTotals = true): void {
     let total = 0;
     let totalOpc = 0;
     let totalImportado = 0;
@@ -330,10 +452,12 @@ export class GetallPage implements OnInit {
       data.shipoutName = this.shipMap[data.shipout]?.name ?? '';
       data.shipinName = this.shipMap[data.shipin]?.name ?? '';
     }
-    this.totalKg = total;
-    this.updatePriceKgTotals();
-    this.totalGlpOpc = totalOpc;
-    this.totalGlpImportado = totalImportado;
+    if (updateTotals) {
+      this.totalKg = total;
+      this.updatePriceKgTotals();
+      this.totalGlpOpc = totalOpc;
+      this.totalGlpImportado = totalImportado;
+    }
   }
 
 
@@ -428,10 +552,56 @@ export class GetallPage implements OnInit {
   onVendorChange(event:any) {
     this.filterVendor=event?.detail?.value??this.filterVendor;
   }
-  onSearch(text:string) {
+  onSearchInput(event: any): void {
+    this.onSearch(event?.detail?.value ?? event?.target?.value ?? '');
+  }
+
+  onSearch(text: string | null | undefined): void {
     this.searchTerm = (text || '').trim();
     this.refreshFilteredList();
   }
+  // El botón de filtros reutiliza los mismos rangos y la misma consulta base.
+  async presentFilter(): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Intervalo de fechas',
+      buttons: [
+        { text: 'Hoy', handler: () => { this.quickRange({ detail: { value: 'today' } }); } },
+        { text: '7 días', handler: () => { this.quickRange({ detail: { value: 'week' } }); } },
+        { text: '30 días', handler: () => { this.quickRange({ detail: { value: 'month' } }); } },
+        { text: 'Cancelar', role: 'cancel' }
+      ]
+    });
+    await alert.present();
+  }
+
+  // Consultar relaciones twin existentes sin modificar ni inferir nuevos enlaces.
+  async discoverTwins(item: any): Promise<void> {
+    const id = Number(item?.id);
+    if (!Number.isFinite(id)) return;
+    const twinId = Number(item.data?.twin);
+    const source = this.historyLoaded ? this.historicalWithdrawnList : this.fullWithdrawnList;
+    const relatedIds = new Set<number>();
+    if (Number.isFinite(twinId) && twinId > 0 && twinId !== id) relatedIds.add(twinId);
+    for (const row of source) {
+      const rowId = Number(row.id);
+      if (Number.isFinite(rowId) && rowId !== id && Number(row.data?.twin) === id) {
+        relatedIds.add(rowId);
+      }
+    }
+    const ids = Array.from(relatedIds).sort((a, b) => b - a);
+    const message = ids.length
+      ? 'ID vinculado: ' + ids.join(', ')
+      : this.historyLoaded
+        ? 'No se encontraron registros twin asociados.'
+        : 'No se encontraron registros twin en los datos disponibles. El histórico aún no está disponible.';
+    const alert = await this.alertCtrl.create({
+      header: 'Twin del registro ' + id,
+      message,
+      buttons: ['Cerrar']
+    });
+    await alert.present();
+  }
+
   formatFechaLatam(dateInput:string|Date|number):string {
     if(!dateInput)
       return '';
@@ -460,7 +630,13 @@ export class GetallPage implements OnInit {
       this.sortColumn=column;
       this.sortDirection='asc';
     }
-    this.fullWithdrawnList.sort((a:any,b:any)=>{
+    this.sortMovementList(this.fullWithdrawnList, column);
+    this.sortMovementList(this.historicalWithdrawnList, column);
+    this.refreshFilteredList();
+  }
+
+  private sortMovementList(list: any[], column: string): void {
+    list.sort((a:any,b:any)=>{
       const valA=this.getValue(a,column);
       const valB=this.getValue(b,column);
       if(valA==null)
@@ -473,7 +649,6 @@ export class GetallPage implements OnInit {
         return this.sortDirection==='asc'?1:-1;
       return 0;
     });
-    this.refreshFilteredList();
   }
   // Cachear el resultado: no reconstruir Maps/Sets en cada detección de cambios.
   private refreshFilteredList(): void {
@@ -482,17 +657,19 @@ export class GetallPage implements OnInit {
       this.filteredList = this.fullWithdrawnList;
       return;
     }
+    // Mientras llega el histórico se conserva la búsqueda del intervalo.
+    const source = this.historyLoaded ? this.historicalWithdrawnList : this.fullWithdrawnList;
     const matches = new Set<number>();
     const byId = new Map<number, any>();
-    for (const row of this.fullWithdrawnList) byId.set(Number(row.id), row);
-    for (const row of this.fullWithdrawnList) {
+    for (const row of source) byId.set(Number(row.id), row);
+    for (const row of source) {
       const name = this.ccoMap[Number(row.data?.name)]?.name ?? '';
       if (!String(name).toLowerCase().includes(term)) continue;
       matches.add(Number(row.id));
       const twin = Number(row.data?.twin);
       if (byId.has(twin)) matches.add(twin);
     }
-    this.filteredList = this.fullWithdrawnList.filter(row => matches.has(Number(row.id)));
+    this.filteredList = source.filter(row => matches.has(Number(row.id)));
   }
 
   // Sólo oculta cero numérico/textual y N/A; preserva IDs y demás datos.
@@ -521,6 +698,9 @@ export class GetallPage implements OnInit {
     console.log('item',item);
     const checked=ev.detail.checked;
     item.state=checked?'erp':'pending';
+    for (const row of [...this.withdrawnList, ...this.historicalWithdrawnList]) {
+      if (Number(row.id) === Number(item.id)) row.state = item.state;
+    }
     console.log('STATE =>',item.state,item);
     this.withdrawnService.updateWithdrawnState(item.id,item.state).subscribe({
       next:response=>{
@@ -651,6 +831,12 @@ export class GetallPage implements OnInit {
   }
  
   patchItem(item:any) {
+    // Sincronizar las copias editables de ambas vistas sin alterar el diff calculado.
+    for (const row of [...this.withdrawnList, ...this.historicalWithdrawnList]) {
+      if (row !== item && Number(row.id) === Number(item.id)) {
+        row.data = { ...item.data, diff: row.data?.diff };
+      }
+    }
     console.log("item to patch",item)
     this.withdrawnService.patch(item.id,item.data).subscribe({
       next: (response) => {

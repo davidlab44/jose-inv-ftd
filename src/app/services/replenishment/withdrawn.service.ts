@@ -28,9 +28,9 @@ export class WithdrawnService {
     );
   }
 
-  /*getAll(): Observable<any[]> {   */
-    /*return this.http.get<any[]>(`${this.apiUrl}/${this.model}`);*/
-  /*}   */
+  get(): Observable<any[]> {   
+    return this.http.get<any[]>(`${this.apiUrl}/${this.model}`);
+  }   
   
   getById(id: number): Observable<any> {
     const url = `${this.apiUrl}/${this.model}?id=eq.${id}`;

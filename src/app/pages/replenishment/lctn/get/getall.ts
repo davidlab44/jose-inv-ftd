@@ -9,7 +9,7 @@ import { CcoService } from '../../../../services/cc/cco.service';
 import { LlService } from '../../../../services/replenishment/ll.service';
 
 type LocationKey='sai'|'tsai'|'ctg'|'port'|'inb';
-type LoadState='empty'|'full'|'unknown';
+type LoadState='empty'|'full';
 interface LocationEvent {
   key:LocationKey;
   date:string;
@@ -171,10 +171,9 @@ export class GetallPage implements OnDestroy {
   }
 
   private isFilled(wdn:any):boolean {
-    if (!wdn) return false;
-    const created = this.getTimestamp(wdn.created_at);
-    const filled = this.getTimestamp(wdn.data?.date);
-    return created > 0 && filled > created;
+    // Nueva regla: la existencia de data.date válida es suficiente para
+    // considerar que el isotanque fue llenado dentro del ciclo actual.
+    return this.getTimestamp(wdn?.data?.date)>0;
   }
 
   private getCycle(id:any):{wdn:any|null;io:any|null} {
@@ -187,6 +186,17 @@ export class GetallPage implements OnDestroy {
     return {wdn,io};
   }
 
+  private getLastPreSailTimestamp(wdn:any):number {
+    if (!wdn) return 0;
+    const data=wdn.data||{};
+    // No se comparan cronológicamente entre sí. La etapa logística manda:
+    // dateout > date > datein > created_at.
+    return this.getTimestamp(data.dateout) ||
+      this.getTimestamp(data.date) ||
+      this.getTimestamp(data.datein) ||
+      this.getTimestamp(wdn.created_at);
+  }
+
   private getEvents(id:any):LocationEvent[] {
     const events:LocationEvent[]=[];
     const {wdn,io}=this.getCycle(id);
@@ -194,49 +204,65 @@ export class GetallPage implements OnDestroy {
       const result=this.event(key,value,source,record);
       if (result) events.push(result);
     };
-    if (wdn) {
-      const data=wdn.data||{};
-      const created=this.getTimestamp(wdn.created_at);
-      const datein=this.getTimestamp(data.datein);
-      const dateout=this.getTimestamp(data.dateout);
-      const filled=this.isFilled(wdn);
-      const datezarpe=this.getTimestamp(data.datezarpe);
-      const day=24*60*60*1000;
-      // La creación sirve de respaldo si datein todavía no existe.
-      add('ctg',wdn.created_at,'wdn',wdn);
-      if (datein && datein>=created) add('ctg',data.datein,'wdn',wdn);
-      if (filled) add('ctg',data.date,'wdn',wdn);
-      // El puerto requiere llenado, pero no depende del barco asignado.
-      if (filled && dateout>=created && dateout>0) {
-        add('port',data.dateout,'wdn',wdn);
-      }
-      // El zarpe real es el evento; los plazos no crean eventos nuevos
-      // que puedan desplazar un IO posterior.
-      if (datezarpe>0 && datezarpe>=created && datezarpe<=Date.now()) {
-        const elapsed=Date.now()-datezarpe;
-        add(elapsed<2*day?'tsai':'sai',data.datezarpe,'wdn',wdn);
-      }
+
+    if (!wdn) {
+      if (io) add('inb',io.created_at,'io',io);
+      return events;
     }
-    if (io) add('inb',io.created_at,'io',io);
+
+    const data=wdn.data||{};
+    const datein=this.getTimestamp(data.datein);
+    const filled=this.isFilled(wdn);
+    const dateout=this.getTimestamp(data.dateout);
+    const datezarpe=this.getTimestamp(data.datezarpe);
+    const day=24*60*60*1000;
+
+    // datezarpe es el punto de no retorno. Desde aquí mnt_io ya no puede
+    // devolver este ciclo a INBEMETAL.
+    if (datezarpe>0 && datezarpe<=Date.now()) {
+      const elapsed=Date.now()-datezarpe;
+      add(elapsed<2*day?'tsai':'sai',data.datezarpe,'wdn',wdn);
+      return events;
+    }
+
+    // Antes del zarpe, mnt_io sólo gana cuando es cronológicamente posterior
+    // al último hito aplicable del ciclo (dateout > date > datein).
+    const ioTimestamp=this.getTimestamp(io?.created_at);
+    const lastPreSail=this.getLastPreSailTimestamp(wdn);
+    if (io && ioTimestamp>lastPreSail) {
+      add('inb',io.created_at,'io',io);
+      return events;
+    }
+
+    // Para withdrawn no se comparan timestamps entre etapas: la existencia
+    // del campo posterior define el avance lógico del ciclo.
+    if (dateout>0) {
+      add('port',data.dateout,'wdn',wdn);
+    } else if (filled) {
+      add('ctg',data.date,'wdn',wdn);
+    } else if (datein>0) {
+      add('ctg',data.datein,'wdn',wdn);
+    } else {
+      // Mantener created_at como respaldo para un ciclo recién creado.
+      add('ctg',wdn.created_at,'wdn',wdn);
+    }
+
     return events;
   }
 
   private getLoadState(key:LocationKey|null,wdn:any|null,latest:LocationEvent|null):LoadState {
-    if (key==='ctg') {
-      const filledAt=this.getTimestamp(wdn?.data?.date);
-      return this.isFilled(wdn) && latest?.source==='wdn' &&
-        latest.timestamp===filledAt ? 'full' : 'empty';
-    }
-    if (key==='port') return 'full';
+    const filled=this.isFilled(wdn);
+
+    // Las inferencias posteriores al zarpe conservan la lógica existente:
+    // a los 6 días el isotanque se considera vacío.
     if ((key==='tsai'||key==='sai') && latest?.source==='wdn') {
       const zarpe=this.getTimestamp(wdn?.data?.datezarpe);
-      if (zarpe>0 && latest.timestamp===zarpe) {
-        if (Date.now()-zarpe>=6*24*60*60*1000) return 'empty';
-        return this.isFilled(wdn)?'full':'unknown';
-      }
+      if (zarpe>0 && Date.now()-zarpe>=6*24*60*60*1000) return 'empty';
     }
-    if (key==='inb') return this.isFilled(wdn)?'full':'unknown';
-    return 'unknown';
+
+    // Sólo existen full/empty. Si data.date válida demuestra llenado, full;
+    // en cualquier otro caso, empty.
+    return filled?'full':'empty';
   }
 
   rebuildList():void {
@@ -247,8 +273,8 @@ export class GetallPage implements OnDestroy {
     const all=this.ccoList.map(item=>{
       const {wdn}=this.getCycle(item.id);
       const events=this.getEvents(item.id);
-      // En empate, el último evento agregado prevalece (IO al final).
-      const latest=[...events].reverse().sort((a,b)=>b.timestamp-a.timestamp)[0]||null;
+      // getEvents ya resuelve la prioridad lógica del ciclo y devuelve el estado vigente.
+      const latest=events[0]||null;
       const lct=this.emptyLocation();
       // Mantener SAI como estado de espera si aún no existe un nuevo ciclo.
       const key:LocationKey=latest?.key||'sai';
