@@ -1,5 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
-import { TService } from '../../../../services/p/t.service';
+import { PtService, PtSnapshot } from '../../../../services/p/p_t.service';
 import { UserService } from '../../../../services/user.service';
 import { CcService } from '../../../../services/cc/cc.service';
 import { CcoService } from '../../../../services/cc/cco.service';
@@ -38,15 +38,16 @@ export class DsbPage implements OnDestroy {
   userCount = 0;
   private active = false;
   private clock?: ReturnType<typeof setInterval>;
-  private poll?: ReturnType<typeof setInterval>;
   private request?: Subscription;
+  private mqttRequest?: Subscription;
   private users = new Map<number, any>();
+  private tasks: any[] = [];
   private contextRequest?: Subscription;
   private contextError = '';
   private context: { cc: any[]; cco: any[]; stg: any[] } = { cc: [], cco: [], stg: [] };
 
   constructor(
-    private tService: TService,
+    private ptService: PtService,
     private userService: UserService,
     private ccService: CcService,
     private ccoService: CcoService,
@@ -57,9 +58,10 @@ export class DsbPage implements OnDestroy {
     this.stop();
     this.active = true;
     this.loadContext();
+    this.listenTasks();
+    this.ptService.connect();
     this.load();
     this.clock = setInterval(() => this.tick(), 1000);
-    this.poll = setInterval(() => this.load(), 15000);
   }
 
   ionViewWillLeave() { this.stop(); }
@@ -68,10 +70,23 @@ export class DsbPage implements OnDestroy {
   private stop() {
     this.active = false;
     clearInterval(this.clock);
-    clearInterval(this.poll);
     this.request?.unsubscribe();
     this.contextRequest?.unsubscribe();
+    this.mqttRequest?.unsubscribe();
+    this.ptService.disconnect();
     this.busy = false;
+  }
+
+  private listenTasks(): void {
+    this.mqttRequest?.unsubscribe();
+    this.mqttRequest = this.ptService.snapshot$.subscribe((snapshot: PtSnapshot) => {
+      if (!this.active) return;
+      if (snapshot.tasks !== null) {
+        this.tasks = snapshot.tasks;
+        this.compose(this.tasks);
+      }
+      this.error = snapshot.error || '';
+    });
   }
 
   private loadContext() {
@@ -89,24 +104,26 @@ export class DsbPage implements OnDestroy {
   get catalogWarning(): string { return this.contextError; }
   get catalogCount(): number { return this.context.cc.length + this.context.cco.length + this.context.stg.length; }
 
+  // Las tareas ya NO se consultan por HTTP. Solo los usuarios continúan por HTTP.
+  // El botón/refresher vuelve a pedir el snapshot retenido MQTT y actualiza usuarios.
   load(event?: any) {
     if (!this.active || this.busy) { event?.target?.complete(); return; }
     this.busy = true;
-    this.request = forkJoin({ tasks: this.tService.getAll(), users: this.userService.getAll() })
-      .pipe(timeout(20000)).subscribe({
-        next: result => {
-          this.users = new Map((result.users || []).map((u: any) => [Number(u.i ?? u.id), u]));
-          this.compose(result.tasks || []);
-          this.error = '';
-          this.busy = false;
-          event?.target?.complete();
-        },
-        error: () => {
-          this.error = 'No se pudo actualizar. Los datos visibles pueden estar desactualizados.';
-          this.busy = false;
-          event?.target?.complete();
-        }
-      });
+    this.ptService.refresh();
+    this.request?.unsubscribe();
+    this.request = this.userService.getAll().pipe(timeout(20000)).subscribe({
+      next: (users: any[]) => {
+        this.users = new Map((users || []).map((u: any) => [Number(u.i ?? u.id), u]));
+        this.compose(this.tasks);
+        this.busy = false;
+        event?.target?.complete();
+      },
+      error: () => {
+        this.error = 'No se pudieron actualizar los usuarios. Las tareas continúan llegando por MQTT.';
+        this.busy = false;
+        event?.target?.complete();
+      }
+    });
   }
 
   private compose(tasks: any[]) {

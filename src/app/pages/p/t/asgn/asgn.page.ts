@@ -7,7 +7,7 @@ import { CcoService } from '../../../../services/cc/cco.service';
 import { StgService } from '../../../../services/p/stg.service';
 import { TService } from '../../../../services/p/t.service';
 import { PhotoService } from '../../../../services/asset/photo.service';
-import { MntTService } from '../../../../services/p/mnt-t.service';
+import { PtService } from '../../../../services/p/p_t.service';
 import { Subscription } from 'rxjs';
 import { filter, take, timeout } from 'rxjs/operators';
 
@@ -152,7 +152,7 @@ export class AsgnPage implements OnDestroy {
     private ccService: CcService,
     private ccoService: CcoService,
     private stgService: StgService,
-    private mntTService: MntTService
+    private ptService: PtService
   ) {
 
   }
@@ -170,7 +170,7 @@ export class AsgnPage implements OnDestroy {
 
   private bindMqtt(): void {
     if (this.mqttSub) return;
-    this.mqttSub = this.mntTService.snapshot$.subscribe(snapshot => {
+    this.mqttSub = this.ptService.snapshot$.subscribe(snapshot => {
       this.mqttConnected = snapshot.connected;
       this.mqttError = snapshot.error;
       this.mqttReady = snapshot.tasks !== null;
@@ -180,12 +180,12 @@ export class AsgnPage implements OnDestroy {
       }
       this.updateLoadState();
     });
-    this.mntTService.connect();
+    this.ptService.connect();
   }
 
   private releaseMqtt(): void {
     if (this.mqttSub) { this.mqttSub.unsubscribe(); this.mqttSub = null; }
-    this.mntTService.disconnect();
+    this.ptService.disconnect();
   }
 
   private updateLoadState(): void {
@@ -218,7 +218,7 @@ export class AsgnPage implements OnDestroy {
     this.catalogsReady = false;
     this.catalogsError = '';
     this.updateLoadState();
-    this.mntTService.refresh();
+    this.ptService.refresh();
     try {
       // mnt_t llega por MQTT. Estos catálogos conservan su consulta REST tradicional.
       const [cc, cco, stg] = await Promise.all([
@@ -239,15 +239,51 @@ export class AsgnPage implements OnDestroy {
     }
   }
 
+
+
   private applyPage() {
     const hash = this.hash.trim().toLowerCase();
-    const rows = this.allTasks.filter(p => [p.i, p.data?.name, this.contextLabel(p),
-      ...this.assignmentIds(p.data).map(id => this.userLabel(id))]
-      .join(' ').toLowerCase().includes(hash));
-    this.page = Math.min(this.page, Math.max(0, Math.ceil(rows.length / 20) - 1));
+    const rows = this.allTasks
+      .filter(p => [
+        p.i,
+        p.data?.name,
+        this.contextLabel(p),
+        ...this.assignmentIds(p.data).map(id => this.userLabel(id))
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(hash)
+      )
+      .sort((a, b) => {
+        const aAssigned = this.assignmentIds(a.data).length > 0;
+        const bAssigned = this.assignmentIds(b.data).length > 0;
+        // Con usuario asignado primero
+        if (aAssigned && !bAssigned) return -1;
+        if (!aAssigned && bAssigned) return 1;
+        // Mantener el orden existente dentro de cada grupo
+        return 0;
+      });
+    this.page = Math.min(
+      this.page,
+      Math.max(0, Math.ceil(rows.length / 20) - 1)
+    );
     this.more = rows.length > (this.page + 1) * 20;
-    this.tList = rows.slice(this.page * 20, (this.page + 1) * 20);
+    this.tList = rows.slice(
+      this.page * 20,
+      (this.page + 1) * 20
+    );
   }
+
+
+  /*private applyPage() {*/
+    /*const hash = this.hash.trim().toLowerCase();*/
+    /*const rows = this.allTasks.filter(p => [p.i, p.data?.name, this.contextLabel(p),*/
+      /*...this.assignmentIds(p.data).map(id => this.userLabel(id))]*/
+      /*.join(' ').toLowerCase().includes(hash));*/
+    /*this.page = Math.min(this.page, Math.max(0, Math.ceil(rows.length / 20) - 1));*/
+    /*this.more = rows.length > (this.page + 1) * 20;*/
+    /*this.tList = rows.slice(this.page * 20, (this.page + 1) * 20);*/
+  /*}*/
 
   createTask() {
     if (this.busy || this.draft) return;
@@ -379,7 +415,7 @@ export class AsgnPage implements OnDestroy {
     try {
       const usr = this.actorId();
       // MQTT mantiene el snapshot completo de mnt_t; no releer mnt_t por HTTP.
-      const rows = this.mntTService.getTasks();
+      const rows = this.ptService.getTasks();
       if (!Array.isArray(rows)) throw new Error('Aún no se ha recibido el listado mnt_t por MQTT.');
       const current = this.editing ? rows.find((p: any) => Number(p.i) === Number(this.editing.i)) : null;
       if (this.editing && !current) throw new Error('La tarea ya no existe.');

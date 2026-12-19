@@ -7,7 +7,7 @@
       placeholder="Buscar"     
       [value]="hash"           
       (ionInput)="onSearch($event.detail.value)">
-    </ion-searchbar>           
+    </ion-searchbar>
     <ion-buttons slot="end">   
       <ion-button *ngIf="!showSearchbar" (click)="presentFilter()">
         <span *ngIf="ios">Filter</span> 
@@ -30,11 +30,13 @@
   </ion-list>
 </ion-header>  
 
+
 <ion-content>
   <ion-list>
     <ion-grid
       *ngFor="let p of fltrdIoList"
-      class="subtask">
+      class="subtask"
+      [style.background-color]="p?.data?.backgroundColor">
       <ion-row>
         <ion-col size="1" class="subtask-title">
           {{ p?.id }}
@@ -49,6 +51,59 @@
     </ion-grid>
   </ion-list>
 </ion-content>
+
+
+<!--<ion-header translucent="true"> -->
+  <!--<ion-toolbar>-->
+    <!--<ion-buttons *ngIf="!showSearchbar" slot="start">-->
+      <!--<ion-menu-button></ion-menu-button>-->
+    <!--</ion-buttons>-->
+    <!--<ion-searchbar-->
+      <!--placeholder="Buscar"     -->
+      <!--[value]="hash"           -->
+      <!--(ionInput)="onSearch($event.detail.value)">-->
+    <!--</ion-searchbar>           -->
+    <!--<ion-buttons slot="end">   -->
+      <!--<ion-button *ngIf="!showSearchbar" (click)="presentFilter()">-->
+        <!--<span *ngIf="ios">Filter</span> -->
+        <!--<span *ngIf="!ios">-->
+          <!--<ion-icon slot="icon-only" name="options"></ion-icon>-->
+        <!--</span>-->
+      <!--</ion-button>            -->
+    <!--</ion-buttons>-->
+  <!--</ion-toolbar>-->
+  <!--<ion-list *ngIf="filteredCcoList.length > 0">-->
+    <!--<ion-item-->
+      <!--button-->
+      <!--detail="false"           -->
+      <!--*ngFor="let p of filteredCcoList"-->
+      <!--(click)="selectedItem(p)">-->
+      <!--<ion-label>              -->
+        <!--{{ p.data.name }}-->
+      <!--</ion-label>-->
+    <!--</ion-item>-->
+  <!--</ion-list>-->
+<!--</ion-header>  -->
+
+<!--<ion-content>-->
+  <!--<ion-list>-->
+    <!--<ion-grid-->
+      <!--*ngFor="let p of fltrdIoList"-->
+      <!--class="subtask">-->
+      <!--<ion-row>-->
+        <!--<ion-col size="1" class="subtask-title">-->
+          <!--{{ p?.id }}-->
+        <!--</ion-col>-->
+        <!--<ion-col size="5" class="subtask-title">-->
+          <!--{{ p?.data.date }} -->
+        <!--</ion-col>-->
+        <!--<ion-col size="6" class="subtask-title">-->
+          <!--{{ p?.data?.cco?.data.name }}-->
+        <!--</ion-col>-->
+      <!--</ion-row>-->
+    <!--</ion-grid>-->
+  <!--</ion-list>-->
+<!--</ion-content>-->
 
 
 

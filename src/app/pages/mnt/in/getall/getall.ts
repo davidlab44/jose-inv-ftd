@@ -75,6 +75,16 @@ export class GetallPage implements OnInit {
     }); 
   }     
 
+
+
+
+
+
+
+
+
+
+
   ccoList: any[] = [];
   loadCco() {
     this.ccoService.getAll().subscribe({
@@ -88,6 +98,8 @@ export class GetallPage implements OnInit {
           if (!cco) return false;
           io.data.date = this.formatDate(io.created_at);
           io.data.cco = cco;
+          // Color de fondo calculado en TS
+          io.data.backgroundColor = this.getBackgroundColor(io.data);
           return true;
         }).reverse();
         console.log('fltrdIoList:', this.fltrdIoList);
@@ -97,6 +109,32 @@ export class GetallPage implements OnInit {
       }
     });
   }
+
+
+
+
+  /*ccoList: any[] = [];*/
+  /*loadCco() {*/
+    /*this.ccoService.getAll().subscribe({*/
+      /*next: (res) => {*/
+        /*this.ccoList = res;*/
+        /*const ccoMap = new Map(*/
+          /*this.ccoList.map((cco) => [cco.id, cco])*/
+        /*);*/
+        /*this.fltrdIoList = this.fltrdIoList.filter((io) => {*/
+          /*const cco = ccoMap.get(io.data.id_cco);*/
+          /*if (!cco) return false;*/
+          /*io.data.date = this.formatDate(io.created_at);*/
+          /*io.data.cco = cco;*/
+          /*return true;*/
+        /*}).reverse();*/
+        /*console.log('fltrdIoList:', this.fltrdIoList);*/
+      /*},*/
+      /*error: (err) => {*/
+        /*console.error(new Error('stack_name:').stack, err);*/
+      /*}*/
+    /*});*/
+  /*}*/
 
   selectedItem(p:any){
     console.log('selectedItem', p)
@@ -110,6 +148,19 @@ export class GetallPage implements OnInit {
   /*filterMntList(p:any){*/
     /*this.fltrdIoList=this.ioList.filter((it)=>it.data.id_cco==p.id);     */
   /*}*/
+
+
+  getBackgroundColor(data: any): string {
+    const out = data?.out;
+
+    // Si data.out NO contiene una fecha válida
+    if (!out || isNaN(new Date(out).getTime())) {
+      return '#FFDBDB'; // rojo claro
+    }
+
+    // Si data.out contiene una fecha válida
+    return '#D6FFB3'; // verde claro
+  }
 
 
 }
