@@ -90,15 +90,15 @@ const routes: Routes = [
           }
         ]
       },
-      {
-        path: 'ats-ats-getall',
-        children: [
-          {
-            path: '',
-            loadChildren: () => import('../ats/ats/getall/getall.module').then(m =>m.GetallModule )
-          }
-        ]   
-      },
+/*      {*/
+        /*path: 'ats-ats-getall',*/
+        /*children: [*/
+          /*{*/
+            /*path: '',*/
+            /*loadChildren: () => import('../ats/ats/getall/getall.module').then(m =>m.GetallModule )*/
+          /*}*/
+        /*]   */
+      /*},*/
       {
         path: 'rpl-geo-get',
         children: [
@@ -117,44 +117,44 @@ const routes: Routes = [
           }
         ]   
       },
+/*      {*/
+        /*path: 'ats-ats-post',*/
+        /*children: [*/
+          /*{*/
+            /*path: '',*/
+            /*loadChildren: () => import('../ats/ats/post/post.module').then(m =>m.AssetSupplyPostModule )*/
+          /*}*/
+        /*]*/
+      /*},*/
+      /*{*/
+        /*path: 'ats-ats-patch',*/
+        /*children: [*/
+          /*{*/
+            /*path: '',*/
+            /*loadChildren: () => import('../ats/ats/patch/post.module').then(m =>m.AssetSupplyPostModule )*/
+          /*}*/
+        /*]*/
+      /*},*/
+      /*{*/
+        /*path: 'ats-src-getall',*/
+        /*children: [*/
+          /*{*/
+            /*path: '',*/
+            /*loadChildren: () => import('../ats/src/getall/getall.module').then(m =>m.GetallModule )*/
+          /*}*/
+        /*]   */
+      /*},*/
+      /*{*/
+        /*path: 'ats-src-post',*/
+        /*children: [*/
+          /*{*/
+            /*path: '',*/
+            /*loadChildren: () => import('../ats/src/post/post.module').then(m =>m.AssetSupplyPostModule )*/
+          /*}*/
+        /*]*/
+      /*},*/
       {
-        path: 'ats-ats-post',
-        children: [
-          {
-            path: '',
-            loadChildren: () => import('../ats/ats/post/post.module').then(m =>m.AssetSupplyPostModule )
-          }
-        ]
-      },
-      {
-        path: 'ats-ats-patch',
-        children: [
-          {
-            path: '',
-            loadChildren: () => import('../ats/ats/patch/post.module').then(m =>m.AssetSupplyPostModule )
-          }
-        ]
-      },
-      {
-        path: 'ats-src-getall',
-        children: [
-          {
-            path: '',
-            loadChildren: () => import('../ats/src/getall/getall.module').then(m =>m.GetallModule )
-          }
-        ]   
-      },
-      {
-        path: 'ats-src-post',
-        children: [
-          {
-            path: '',
-            loadChildren: () => import('../ats/src/post/post.module').then(m =>m.AssetSupplyPostModule )
-          }
-        ]
-      },
-      {
-        path: 'sgc-in-post',
+        path: 'sgc-in-post',//TODO no apto to self- documentation 
         children: [
           {
             path: '',
@@ -351,15 +351,15 @@ const routes: Routes = [
           }
         ]
       },
-      {
-        path: 'tank-tank-post',
-        children: [
-          {
-            path: '',
-            loadChildren: () => import('../tank/tank/post/tank.module').then(m => m.TankPageModule)
-          }
-        ]
-      },
+      /*{*/
+        /*path: 'tank-tank-post',*/
+        /*children: [*/
+          /*{*/
+            /*path: '',*/
+            /*loadChildren: () => import('../tank/tank/post/tank.module').then(m => m.TankPageModule)*/
+          /*}*/
+        /*]*/
+      /*},*/
       {
         path: 'p-c-post',
         children: [

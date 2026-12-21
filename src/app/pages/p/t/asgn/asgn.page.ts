@@ -41,7 +41,7 @@ export class AsgnPage implements OnDestroy {
   editing: any = null;
   location: any = null;
   selectingTank = false;
-  private readonly tankKey = 'p-t-g:tank-draft';
+  private readonly tankKey = 'asgn:tank-draft';
 
   get locationLabel(): string {
     if (!this.location) return 'Sin ubicación seleccionada';
@@ -176,6 +176,7 @@ export class AsgnPage implements OnDestroy {
       this.mqttReady = snapshot.tasks !== null;
       if (snapshot.tasks !== null) {
         this.allTasks = snapshot.tasks.slice().sort((a: any, b: any) => Number(b.i) - Number(a.i));
+        console.log('allTask mqtt response',this.allTasks) 
         this.applyPage();
       }
       this.updateLoadState();
@@ -273,17 +274,6 @@ export class AsgnPage implements OnDestroy {
       (this.page + 1) * 20
     );
   }
-
-
-  /*private applyPage() {*/
-    /*const hash = this.hash.trim().toLowerCase();*/
-    /*const rows = this.allTasks.filter(p => [p.i, p.data?.name, this.contextLabel(p),*/
-      /*...this.assignmentIds(p.data).map(id => this.userLabel(id))]*/
-      /*.join(' ').toLowerCase().includes(hash));*/
-    /*this.page = Math.min(this.page, Math.max(0, Math.ceil(rows.length / 20) - 1));*/
-    /*this.more = rows.length > (this.page + 1) * 20;*/
-    /*this.tList = rows.slice(this.page * 20, (this.page + 1) * 20);*/
-  /*}*/
 
   createTask() {
     if (this.busy || this.draft) return;

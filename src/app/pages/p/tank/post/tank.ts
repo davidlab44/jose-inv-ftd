@@ -16,7 +16,7 @@ interface TankZone {
   styleUrls: ['./tank.scss']
 })
 export class TankPage implements AfterViewInit, OnDestroy {
-  private readonly tankKey = 'p-t-g:tank-draft';
+  private readonly tankKey = 'asgn:tank-draft';
   private saved: any = null;
   returning = false;
   error = '';

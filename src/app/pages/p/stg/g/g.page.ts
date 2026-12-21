@@ -178,7 +178,7 @@ export class GPage {
 
   goToTask(p: any) {
     if (this.busy || !this.validParent) return;
-    this.router.navigate(['/app/tabs/p-t-g'], {
+    this.router.navigate(['/app/tabs/p-c-post'], {
       state: {
         item: {
           id_stg: p.i,
@@ -190,15 +190,6 @@ export class GPage {
       }
     });
   }
-
-
-
-
-
-  /*goToTask(p: any) {*/
-    /*if (this.busy) return;*/
-    /*this.router.navigate(['/app/tabs/p-task/g'], { state: { item: p, cco: this.parent } });*/
-  /*}*/
 
 
 }

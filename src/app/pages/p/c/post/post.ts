@@ -239,7 +239,10 @@ export class AssetSupplyPostPage {
     data.img = [...this.images];
     data.usr = [...this.selectedUsers]; 
     data.bom= this.bomList.map(it=>it.i);
-    //delete data.category;
+    data.ini=[] ;
+    data.asgn=[];
+    data.apv=[];
+    data.end=[];
     console.log('Project to post =>', data);
     this.pService.post(data).subscribe({
       next: (response) => {

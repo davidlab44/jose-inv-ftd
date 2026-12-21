@@ -12,7 +12,7 @@ import { map } from 'rxjs/operators';
 export class PService{
 
   private apiUrl = environment.pimApiHost;
-  private model = 'p';
+  private model = 'p_t';
 
   constructor(private http: HttpClient) {}
 
