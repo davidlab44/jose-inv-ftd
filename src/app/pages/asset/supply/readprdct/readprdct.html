@@ -34,16 +34,19 @@
         <!--<span *ngIf="p?.data?.img.length>2" >{{ getCategoryNameById(p?.data?.categ?.[0]) | capitalize }}&nbsp;</span>-->
         <!--<span *ngIf="p?.data?.img.length<3" ><b>{{ getCategoryNameById(p?.data?.categ?.[0]) | capitalize }}&nbsp;</b></span>-->
       <!--</ion-label>-->
-      <ion-label style="font-size: small; flex: 3;">
+      <ion-label style="font-size: small; flex: 3;"   (click)="openModal(p)"   >
         <h3>{{ p?.data?.name | uppercase }}</h3>
       </ion-label>
       <ion-label style="font-size: small; flex: 0.5; text-align:right;">
         <strong>{{ p?.data?.qty }}</strong>
         <span style="font-size: xx-small;"> {{ getUmNameById(p?.data?.um) }}</span>
       </ion-label>
-      <ion-button color="primary" slot="end" (click)="out(p)">
-        <ion-icon name="remove-outline"></ion-icon>
+      <ion-button color="primary" slot="end" (click)="printSelectedBarcodes(p); $event.stopPropagation()"> 
+        <ion-icon name="barcode-outline"></ion-icon>
       </ion-button>
+      <!--<ion-button color="primary" slot="end" (click)="out(p)">-->
+        <!--<ion-icon name="remove-outline"></ion-icon>-->
+      <!--</ion-button>-->
      <ion-button color="primary" slot="end" (click)="patch(p)">
         <ion-icon name="eye-outline"></ion-icon>
       </ion-button>

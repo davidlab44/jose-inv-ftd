@@ -171,150 +171,6 @@ const routes: Routes = [
           }
         ]
       },
-      /*{*/
-        /*path: 'mnt-drag-getall',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/drag/getall/getall.module').then(m =>m.GetallModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-stg-getall',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/stg/getall/getall.module').then(m =>m.GetallModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-stg-post',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/stg/post/post.module').then(m =>m.AssetSupplyPostModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-t-patch',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/t/patch/patch.module').then(m =>m.PatchModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-t-ini',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren:()=>import('../mnt/t/ini/patch.module').then(m =>m.PatchModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-t-end',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren:()=>import('../mnt/t/end/patch.module').then(m =>m.PatchModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-boss-getall',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren:()=>import('../mnt/boss/getall/getall.module').then(m =>m.GetallModule)*/
-          /*}*/
-        /*]*/
-       /*}, */   
-/*     {*/
-        /*path: 'mnt-boss-post',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren:()=>import('../mnt/boss/post/post.module').then(m =>m.AssetSupplyPostModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-ws-ws',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren:()=>import('../mnt/ws/ws/patch.module').then(m =>m.PatchModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-ws-own',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren:()=>import('../mnt/ws/own/patch.module').then(m =>m.PatchModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-t-exec',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/t/exec/patch.module').then(m =>m.PatchModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-t-jse',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/t/jse/patch.module').then(m =>m.PatchModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-t-getall',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/t/getall/getall.module').then(m =>m.GetallModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-t-post',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/t/post/post.module').then(m =>m.AssetSupplyPostModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-mnt-getall',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/mnt/getall/getall.module').then(m =>m.GetallModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'mnt-mnt-post',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../mnt/mnt/post/post.module').then(m =>m.AssetSupplyPostModule)*/
-          /*}*/
-        /*]*/
-      /*},*/
       {
         path: 'asset-stock-categ',
         children: [
@@ -339,15 +195,6 @@ const routes: Routes = [
           {
             path: '',
             loadChildren: () => import('../asset/supply/patch/patch.module').then(m => m.AssetSupplyPatchModule)
-          }
-        ]
-      },
-      {
-        path: 'asset-supply-out',
-        children: [
-          {
-            path: '',
-            loadChildren: () => import('../asset/supply/out/out.module').then(m => m.AssetSupplyOutModule)
           }
         ]
       },
@@ -441,7 +288,6 @@ const routes: Routes = [
           }
         ]
       },
-
       {
         path: 'prch-in-post',
         children: [
@@ -451,8 +297,6 @@ const routes: Routes = [
           }
         ]
       },
-
-
       {
         path: 'cert-main-getall',
         children: [
@@ -462,7 +306,6 @@ const routes: Routes = [
           }
         ]
       },
-
       {
         path: 'cert-main-post',
         children: [
@@ -472,7 +315,6 @@ const routes: Routes = [
           }
         ]
       },
-
       {
         path: 'prch-main-getall',
         children: [
@@ -482,7 +324,6 @@ const routes: Routes = [
           }
         ]
       },
-
       {
         path: 'prch-main-post',
         children: [
@@ -492,7 +333,6 @@ const routes: Routes = [
           }
         ]
       },
-
       {
         path: 'asset-supply-post',
         children: [
@@ -520,15 +360,6 @@ const routes: Routes = [
           }
         ]
       },
-/*      {*/
-        /*path: 'p-c-getall',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../p/c/getall/getall.module').then(m =>m.GetallModule)*/
-          /*}*/
-        /*]   */
-      /*},*/
       {
         path: 'p-c-post',
         children: [
@@ -538,16 +369,6 @@ const routes: Routes = [
           }
         ]   
       },
-/*      {*/
-        /*path: 'p-exc-get',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../p/exc/get/get.module').then(m =>m.GetModule )*/
-          /*}*/
-        /*]   */
-      /*},*/
-
       {
         path: 'p-exc-patch',
         children: [
@@ -593,18 +414,6 @@ const routes: Routes = [
           }
         ]   
       },
-/*      {*/
-        /*path: 'p-t-g',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../p/t/g/g.module').then(m =>m.GPageModule )*/
-          /*}*/
-        /*]   */
-      /*},*/
-
-
-
       {
         path: 'p-tank-post',
         children: [
@@ -614,7 +423,6 @@ const routes: Routes = [
           }
         ]
       },
-
       {
         path: 'p-t-asgn',
         children: [
@@ -633,7 +441,6 @@ const routes: Routes = [
           }
         ]
       },
-
       {
         path: 'p-t-dsb',
         children: [
@@ -643,9 +450,7 @@ const routes: Routes = [
           }
         ]
       },
-
-
-     {
+      {
         path: 'p-exc-end',
         children: [
           {
@@ -654,8 +459,7 @@ const routes: Routes = [
           }
         ]   
       },
-
-     {
+      {
         path: 'p-v-v',
         children: [
           {
@@ -664,7 +468,6 @@ const routes: Routes = [
           }
         ]   
       },
-
       {
         path: '',
         redirectTo: '/app/tabs/schedule',

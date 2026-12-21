@@ -22,6 +22,7 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { RexService } from '../../../../services/rex.service';
 import { IonSearchbar } from '@ionic/angular';
+import { RateClientComponent } from '../../../../pages/modal/rate-client/rate-client.component';
 
 @Component({
   selector: 'page-readprdct',
@@ -58,6 +59,7 @@ export class AssetSupplyReadprdctPage {
     public toastCtrl: ToastController,
     public user: UserData,
     public config: Config,
+    private modalController: ModalController,
     private opportunityService: OpportunityService,
     private posOrderService: PosOrderService,
     private tableService: TableService,
@@ -313,6 +315,19 @@ export class AssetSupplyReadprdctPage {
       } 
     })
   }
+
+  async openModal(p: any){ 
+    const modal = await this.modalController.create({
+      component: RateClientComponent, 
+      componentProps: { items: p }  
+    }); 
+    return modal.present();  
+  }
+
+  printSelectedBarcodes(p: Product) {
+    const paddedId = p.id.toString().padStart(6, '0');
+    this.barcodeService.printIn50mmPortablePrinterBt(p.data.name, [paddedId], p.id.toString());
+  } 
 
 
 }

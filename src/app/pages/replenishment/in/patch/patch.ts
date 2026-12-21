@@ -203,6 +203,7 @@ export class PatchPage {
         console.log('ocrResponse:', res);
         console.timeEnd('PROCESS');
         this.contenedores=res.data.contenedores;
+        this.uiDate=res.data.datein;
         if(this.contenedores[0]&&this.contenedores[0].length>0){
           const hasOne = this.thersIsSomeCCoLikeThis(res.data.contenedores[0])
           console.log("hasOne",hasOne)
@@ -217,7 +218,6 @@ export class PatchPage {
         console.log('abb obtenida del trip:', res.data.tripin.slice(0,2).toUpperCase());
         console.log('are equals:',  this.shipList[2].data.abb===res.data.tripin.slice(0,2).toUpperCase());
         console.log('are equals:', res.data.tripin.slice(0,2).toUpperCase()==this.shipList[2].data.abb);
-
         this.movement.data = {
           ...this.movement.data,
           deliveryin: res?.data?.deliveryin ?? '',
@@ -231,10 +231,8 @@ export class PatchPage {
           datein: res?.data?.datein ?? '',
           tripin: res?.data?.tripin ?? '',
         });
-
         const hash=this.extractShipName(res.data.shipin);
         const shipin=this.shipService.findBestShipId(hash,this.shipList)
-
         console.log("ship obtenido",shipin)
         if(!shipin){
           this.utilService.presentToast('Ingrese el barco manualmente','primary',1500)
@@ -250,7 +248,6 @@ export class PatchPage {
             shipin: this.getShipNameById(this.movement.data.shipin) ?? 'Unable',
           });
           console.log("movement actualizado:", this.movement);
-          this.uiDate=res.data.datein;
         }else{
           console.log('shipinIdELSE',shipin)
         }
