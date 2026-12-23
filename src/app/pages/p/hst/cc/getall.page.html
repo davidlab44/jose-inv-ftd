@@ -1,0 +1,63 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-buttons *ngIf="!showSearchbar" slot="start">
+      <ion-menu-button>
+      </ion-menu-button>
+    </ion-buttons>
+    <ion-searchbar
+      placeholder="Buscar"
+      [value]="hash"
+      (ionInput)="onSearch($event.detail.value)">
+    </ion-searchbar>
+    <ion-buttons slot="end">
+      <ion-button (click)="edit()" [disabled]="busy || !!pending" aria-label="Crear">
+        <ion-icon slot="icon-only" name="add">
+        </ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-breadcrumbs class="breadcrumbs">
+      <ion-breadcrumb [active]="true">cc</ion-breadcrumb>
+    </ion-breadcrumbs>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <div class="wrap">
+    <div class="summary">
+      {{ filteredList.length }} / {{ ccList.length }} registros
+      <ion-button fill="clear" size="small" (click)="getAll()" [disabled]="busy">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </div>
+    <ion-text color="danger" *ngIf="error">
+      <p>{{ error }}</p>
+    </ion-text>
+    <div *ngIf="pending" class="pending">
+      CC creado; falta confirmar el CCO.
+      <ion-button size="small" (click)="retry()" [disabled]="busy">Reintentar CCO</ion-button>
+    </div>
+    <ion-spinner *ngIf="busy"></ion-spinner>
+    <div class="line heading">
+      <span>N°</span>
+      <span>Nombre</span>
+      <span>Acciones</span>
+    </div>
+    <div class="line" *ngFor="let p of filteredList; trackBy: trackById">
+      <span class="number">{{ p.i }}</span>
+      <button class="name" (click)="goToCcoGetall(p)" [disabled]="busy || !!pending">
+        {{ p.data?.name }}
+      </button>
+      <div class="actions">
+        <ion-button fill="clear" size="small" (click)="edit(p)" [disabled]="busy || !!pending" aria-label="Editar">
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" size="small" color="danger" (click)="remove(p)"
+          [disabled]="busy || !!pending" aria-label="Eliminar">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+    <p *ngIf="!busy && !filteredList.length">No hay registros para mostrar.</p>
+  </div>
+</ion-content>

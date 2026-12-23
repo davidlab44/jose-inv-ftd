@@ -1,0 +1,22 @@
+METODO PARA INVOCAR DTL DESDE /p/hst/apv
+
+Agregar a asgn.page.ts (Router ya existe en el componente):
+
+goToDetail(p: any): void {
+  if (!p?.i) return;
+  sessionStorage.setItem('hst:dtl:id', String(p.i));
+  this.router.navigate(['/app/tabs/p/hst/dtl'], {
+    state: { item: p, id: p.i, id_cco: p.data?.id_cco }
+  });
+}
+
+En el HTML, para activar el detalle haciendo click en el item, por ejemplo:
+
+<ion-item *ngFor="let p of tList; trackBy: trackById" button detail="true" (click)="goToDetail(p)">
+  ...
+</ion-item>
+
+IMPORTANTE:
+La ruta indicada por el usuario es /p/hst/dtl. En este proyecto las navegaciones existentes usan el prefijo /app/tabs,
+por eso el método navega a /app/tabs/p/hst/dtl. Si su Router principal expone literalmente /p/hst/dtl sin ese prefijo,
+cambie solamente esa cadena por '/p/hst/dtl'.

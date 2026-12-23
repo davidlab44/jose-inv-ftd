@@ -1,0 +1,110 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="back()" aria-label="Volver">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Detalle de aprobación</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="load()" [disabled]="busy" aria-label="Actualizar">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="shell">
+    <ion-progress-bar *ngIf="busy" type="indeterminate"></ion-progress-bar>
+    <ion-note color="danger" *ngIf="error">{{ error }}</ion-note>
+
+    <ng-container *ngIf="item">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-subtitle>Tarea #{{ item.i }}</ion-card-subtitle>
+          <ion-card-title>{{ item.data?.name || 'Sin nombre' }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="meta">
+            <span><b>CC:</b> {{ item.data?.id_cc ?? '-' }}</span>
+            <span><b>CCO:</b> {{ item.data?.id_cco ?? '-' }}</span>
+            <span><b>Estado actual:</b> {{ statusLabel(item.data?.status) }}</span>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <h2>Intentos de aprobación</h2>
+      <p class="empty" *ngIf="!attempts.length">No hay intentos registrados en <code>data.end</code>.</p>
+
+      <ion-card *ngFor="let attempt of attempts; let i = index" class="attempt">
+        <ion-card-header>
+          <ion-card-subtitle>Intento {{ i + 1 }}</ion-card-subtitle>
+          <ion-card-title>{{ statusLabel(attempt?.status) }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="meta">
+            <span><b>Usuario:</b> {{ userLabel(attempt) }}</span>
+            <span><b>Fecha:</b> {{ dateLabel(attempt?.date) }}</span>
+          </div>
+          <div class="note" *ngIf="attempt?.note"><b>Nota:</b> {{ attempt.note }}</div>
+
+          <section *ngIf="photoUrls(attempt).length">
+            <h3>Fotografías</h3>
+            <div class="gallery">
+              <a *ngFor="let url of photoUrls(attempt)" [href]="url" target="_blank" rel="noopener">
+                <img [src]="url" alt="Fotografía del intento" loading="lazy">
+              </a>
+            </div>
+          </section>
+
+          <section *ngIf="attachmentUrls(attempt).length">
+            <h3>Archivos adjuntos</h3>
+            <ion-list lines="none">
+              <ion-item *ngFor="let url of attachmentUrls(attempt)" [href]="url" target="_blank" detail="true">
+                <ion-icon name="document-attach-outline" slot="start"></ion-icon>
+                <ion-label class="ion-text-wrap">{{ fileName(url) }}</ion-label>
+              </ion-item>
+            </ion-list>
+          </section>
+        </ion-card-content>
+      </ion-card>
+
+      <h2>Aprobación</h2>
+      <p class="empty" *ngIf="!approvals.length">No hay aprobación registrada en <code>data.apv</code>.</p>
+
+      <ion-card *ngFor="let approval of approvals; let i = index" class="approval">
+        <ion-card-header>
+          <ion-card-subtitle>Aprobación {{ approvals.length > 1 ? (i + 1) : '' }}</ion-card-subtitle>
+          <ion-card-title>{{ statusLabel(approval?.status || 'apv') }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="meta">
+            <span><b>Usuario:</b> {{ userLabel(approval) }}</span>
+            <span><b>Fecha:</b> {{ dateLabel(approval?.date) }}</span>
+          </div>
+          <div class="note" *ngIf="approval?.note"><b>Nota:</b> {{ approval.note }}</div>
+
+          <section *ngIf="photoUrls(approval).length">
+            <h3>Fotografías de aprobación</h3>
+            <div class="gallery">
+              <a *ngFor="let url of photoUrls(approval)" [href]="url" target="_blank" rel="noopener">
+                <img [src]="url" alt="Fotografía de aprobación" loading="lazy">
+              </a>
+            </div>
+          </section>
+
+          <section *ngIf="attachmentUrls(approval).length">
+            <h3>Archivos adjuntos</h3>
+            <ion-list lines="none">
+              <ion-item *ngFor="let url of attachmentUrls(approval)" [href]="url" target="_blank" detail="true">
+                <ion-icon name="document-attach-outline" slot="start"></ion-icon>
+                <ion-label class="ion-text-wrap">{{ fileName(url) }}</ion-label>
+              </ion-item>
+            </ion-list>
+          </section>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+  </div>
+</ion-content>

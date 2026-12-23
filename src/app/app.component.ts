@@ -34,7 +34,6 @@ export class AppComponent implements OnInit {
      },
    ];
 
-
    appPages2 = [//yair
      {
        title: 'Inicio',
@@ -52,16 +51,21 @@ export class AppComponent implements OnInit {
        icon: 'layers'
      },
      {
+       title: 'Crear tarea',
+       url: '/app/tabs/p-cc-getall',
+       icon: 'add-circle'
+     },
+     {
+       title: 'Tareas asignadas',
+       url: '/app/tabs/p-t-asgn',
+       icon: 'build'
+     },
+     {
        title: 'Dashboard',
        url: '/app/tabs/p-t-dsb',
        icon: 'desktop'
      },
-     {
-       title: 'Tareas',
-       url: '/app/tabs/p-t-asgn',
-       icon: 'build'
-     }
-   ];
+  ];
 
 
    appPages3 = [ //frank
@@ -129,64 +133,37 @@ export class AppComponent implements OnInit {
      },
    ];
 
-   appPages9 = [
-
+   appPages9 = [ //dev
    {
-     title: 'Tareas',
+     title: 'Crear tarea',
+     url: '/app/tabs/p-cc-getall',
+     icon: 'add-circle'
+   },
+   {
+     title: 'Tareas asignadas',
      url: '/app/tabs/p-t-asgn',
      icon: 'build'
+   },  
+   {
+     title: 'QA',
+     url: '/app/tabs/p-t-qa',
+     icon: 'checkmark-done'
    },
-
-   /*{*/
-     /*title: 'Tareas activas',*/
-     /*url: '/app/tabs/ats-blg-getall',*/
-     /*icon: 'document-text'*/
-   /*},*/
-   /*{*/
-     /*title: 'Asignar tarea',*/
-     /*url: '/app/tabs/mnt-boss-getall',*/
-     /*icon: 'document-text'*/
-   /*},*/
-   /*{*/
-     /*title: 'Listado tareas',*/
-     /*url: '/app/tabs/ats-ats-getall',*/
-     /*icon: 'Document-text'*/
-   /*},*/
-   /*{*/
-     /*title: 'Crear tarea',*/
-     /*url: '/app/tabs/ats-ats-post',*/
-     /*icon: 'add'*/
-   /*},*/
-   /*{*/
-     /*title: 'Modificar tarea',*/
-     /*url: '/app/tabs/ats-ats-patch',*/
-     /*icon: 'pencil'*/
-   /*},*/
-   /*{*/
-     /*title: 'Listado sub tareas',*/
-     /*url: '/app/tabs/ats-src-getall',*/
-     /*icon: 'Document-text'*/
-   /*},*/
-   /*{*/
-     /*title: 'Crear sub tarea',*/
-     /*url: '/app/tabs/ats-src-post',*/
-     /*icon: 'add'*/
-   /*},*/
+   {
+     title: 'Historial de tareas aprobadas',
+     url: '/app/tabs/p-hst-cc',
+     icon: 'newspaper'
+   },
    {
      title: 'Ubicación',
      url: '/app/tabs/rpl-lctn-get',
      icon: 'golf'
    },
-/*   {*/
-     /*title: 'Taller',*/
-     /*url: '/app/tabs/mnt-ws-ws',*/
-     /*icon: 'build'*/
+   /*{*/
+     /*title: 'Isotanque',*/
+     /*url: '/app/tabs/tank-tank-post',*/
+     /*icon: 'information'*/
    /*},*/
-   {
-     title: 'Isotanque',
-     url: '/app/tabs/tank-tank-post',
-     icon: 'information'
-   },
    {
      title: 'Consultar ingreso a patio',
      url: '/app/tabs/sgc-in-getall',
@@ -197,41 +174,6 @@ export class AppComponent implements OnInit {
      url: '/app/tabs/sgc-in-post',
      icon: 'barcode'
    },
-/*   {*/
-     /*title: 'Etapas drag',*/
-     /*url: '/app/tabs/mnt-stg-getall',*/
-     /*icon: 'albums'*/
-   /*},*/
-   /*{*/
-     /*title: 'Etapas',*/
-     /*url: '/app/tabs/mnt-stg-getall',*/
-     /*icon: 'albums'*/
-   /*},*/
-   /*{*/
-     /*title: 'Agregar etapa',*/
-     /*url: '/app/tabs/mnt-stg-post',*/
-     /*icon: 'today'*/
-   /*},*/
-   /*{*/
-     /*title: 'Intervenciones',*/
-     /*url: '/app/tabs/mnt-t-getall',*/
-     /*icon: 'build'*/
-   /*},*/
-   /*{*/
-     /*title: 'Mantenimientos',*/
-     /*url: '/app/tabs/mnt-mnt-getall',*/
-     /*icon: 'build'*/
-   /*},  */
-   /*{*/
-     /*title: 'Actividad / boilerplate',*/
-     /*url: '/app/tabs/p-cc-getall',*/
-     /*icon: 'hammer'*/
-   /*},*/
-   /*{*/
-     /*title: 'Crear mnt manuelmente',*/
-     /*url: '/app/tabs/mnt-mnt-post',*/
-     /*icon: 'ban'*/
-   /*},*/
    {
      title: 'Almacen',
      url: '/app/tabs/schedule',

@@ -12,7 +12,7 @@ import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { UserService } from '../../../../services/user.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { PService } from '../../../../services/p/p.service';
+import { PtsrcService } from '../../../../services/p/p_t_src.service';
 
 @Component({
   selector: 'page-post',
@@ -63,7 +63,7 @@ export class AssetSupplyPostPage {
     private categoryService:CategoryService,
     private umService:UmService,
     private fb: FormBuilder ,
-    private pService: PService,
+    private ptsrcService: PtsrcService,
   ) {
 
     const navigation = this.router.getCurrentNavigation();
@@ -243,8 +243,9 @@ export class AssetSupplyPostPage {
     data.asgn=[];
     data.apv=[];
     data.end=[];
+    data.status='post';
     console.log('Project to post =>', data);
-    this.pService.post(data).subscribe({
+    this.ptsrcService.post(data).subscribe({
       next: (response) => {
         this.saving = false;
         if(response && response.length>0){
@@ -254,7 +255,7 @@ export class AssetSupplyPostPage {
           this.selectedUsers = [];
           this.showMedia = false;
           this.utilService.presentToast('registro creado','success')
-          this.router.navigate(['/app/tabs/p-exc-getAll'],   { replaceUrl: true });    
+          this.router.navigate(['/app/tabs/p-c-g'],   { replaceUrl: true });    
         }
       },
       error: () => { this.saving = false; this.utilService.presentToast('No se pudo guardar', 'danger'); },

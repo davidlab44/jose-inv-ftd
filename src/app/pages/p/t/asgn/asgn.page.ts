@@ -484,9 +484,9 @@ export class AsgnPage implements OnDestroy {
   }
 
 
-  goToQa(p: any) {
-    if (this.busy || this.draft || !p?.i || Number(p.i) === 1 || p.data?.status !== 'pr') return;
-    void this.router.navigate(['/app/tabs/p-t-qa'], { state: { item: p } });
-  }
+/*  goToQa(p: any) {*/
+    /*//if (this.busy || this.draft || !p?.i || Number(p.i) === 1 || p.data?.status !== 'pr') return;*/
+    /*this.router.navigate(['/app/tabs/p-t-qa'], { state: { item: p } });*/
+  /*}*/
 
 }

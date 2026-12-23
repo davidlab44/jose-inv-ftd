@@ -19,15 +19,6 @@ const routes: Routes = [
         ]
       },
       {
-        path: 'map',
-        children: [
-          {
-            path: '',
-            loadChildren: () => import('../map/map.module').then(m => m.MapModule)
-          }
-        ]
-      },
-      {
         path: 'scnbrcd',
         children: [
           {
@@ -90,7 +81,7 @@ const routes: Routes = [
           }
         ]
       },
-/*      {*/
+      /*{*/
         /*path: 'ats-ats-getall',*/
         /*children: [*/
           /*{*/
@@ -117,42 +108,6 @@ const routes: Routes = [
           }
         ]   
       },
-/*      {*/
-        /*path: 'ats-ats-post',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../ats/ats/post/post.module').then(m =>m.AssetSupplyPostModule )*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'ats-ats-patch',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../ats/ats/patch/post.module').then(m =>m.AssetSupplyPostModule )*/
-          /*}*/
-        /*]*/
-      /*},*/
-      /*{*/
-        /*path: 'ats-src-getall',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../ats/src/getall/getall.module').then(m =>m.GetallModule )*/
-          /*}*/
-        /*]   */
-      /*},*/
-      /*{*/
-        /*path: 'ats-src-post',*/
-        /*children: [*/
-          /*{*/
-            /*path: '',*/
-            /*loadChildren: () => import('../ats/src/post/post.module').then(m =>m.AssetSupplyPostModule )*/
-          /*}*/
-        /*]*/
-      /*},*/
       {
         path: 'sgc-in-post',//TODO no apto to self- documentation 
         children: [
@@ -361,6 +316,15 @@ const routes: Routes = [
         /*]*/
       /*},*/
       {
+        path: 'p-c-g',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/c/g/g.module').then(m =>m.GPageModule )
+          }
+        ]   
+      },
+      {
         path: 'p-c-post',
         children: [
           {
@@ -440,6 +404,15 @@ const routes: Routes = [
             loadChildren: () => import('../p/t/pr/pr.module').then(m => m.PrModule)
           }
         ]
+      },     
+      {
+        path: 'p-t-qa',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/t/qa/asgn.module').then(m => m.AsgnPageModule)
+          }
+        ]
       },
       {
         path: 'p-t-dsb',
@@ -451,11 +424,38 @@ const routes: Routes = [
         ]
       },
       {
-        path: 'p-exc-end',
+        path: 'p-t-apv',
         children: [
           {
             path: '',
-            loadChildren: () => import('../p/exc/end/patch.module').then(m =>m.PatchModule )
+            loadChildren: () => import('../p/t/apv/pr.module').then(m =>m.PrModule )
+          }
+        ]   
+      },     
+      {
+        path: 'p-hst-cc',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/hst/cc/getall.module').then(m =>m.GetallPageModule)
+          }
+        ]   
+      },
+      {
+        path: 'p-hst-cco',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/hst/cco/getall.module').then(m =>m.GetallPageModule)
+          }
+        ]   
+      },
+      {
+        path: 'p-hst-apv',
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('../p/hst/apv/asgn.module').then(m =>m.AsgnPageModule)
           }
         ]   
       },
